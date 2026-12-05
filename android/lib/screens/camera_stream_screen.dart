@@ -146,7 +146,7 @@ class _CameraStreamScreenState extends State<CameraStreamScreen> {
             Expanded(
               child: Center(
                 child: _isInitializing
-                    ? const CircularProgressIndicator(color: Color(0xFF0078d4))
+                    ? const CircularProgressIndicator(color: Color(0xFF0A84FF))
                     : (_controller != null && _controller!.value.isInitialized)
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(24),

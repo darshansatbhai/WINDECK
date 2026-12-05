@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         }
     },
     on: (channel, func) => {
-        let validChannels = ['room-created', 'otp-update', 'connection-status', 'telemetry-update', 'update-available', 'update-downloaded', 'update-error', 'layout-data', 'system-apps-data'];
+        let validChannels = ['room-created', 'otp-update', 'connection-status', 'telemetry-update', 'update-available', 'update-downloaded', 'update-error', 'layout-data', 'system-apps-data', 'file-send-status'];
         if (validChannels.includes(channel)) {
             // Pass a dummy event object as the first parameter so the frontend callbacks (event, arg) don't get shifted arguments.
             ipcRenderer.on(channel, (event, ...args) => func({}, ...args));

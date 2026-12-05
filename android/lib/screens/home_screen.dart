@@ -100,10 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _checkAndShowWhatsNew() async {
     final prefs = await SharedPreferences.getInstance();
-    final hasShown = prefs.getBool('shown_v2_4_0_whatsnew') ?? false;
+    final hasShown = prefs.getBool('shown_v2_5_0_whatsnew') ?? false;
     if (!hasShown && mounted) {
       _showWhatsNewDialog();
-      await prefs.setBool('shown_v2_4_0_whatsnew', true);
+      await prefs.setBool('shown_v2_5_0_whatsnew', true);
     }
   }
 
@@ -111,13 +111,13 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Row(
           children: [
-            Icon(Icons.new_releases_rounded, color: Color(0xFF0078d4)),
+            Icon(Icons.new_releases_rounded, color: Color(0xFF0A84FF)),
             SizedBox(width: 8),
-            Text("What's New in v2.4.0", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            Text("What's New in v2.5.0", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
           ],
         ),
         content: SingleChildScrollView(
@@ -125,16 +125,16 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("🔴 Bug Fixes", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 16)),
+              const Text("🔵 New Look", style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 8),
-              _buildFeatureRow('alert', 'Sync Fixed', 'Apps edited on PC now sync properly without reconnecting!'),
-              _buildFeatureRow('alert', 'Window Controls', 'Minimize and Close buttons on PC now work correctly.'),
+              _buildFeatureRow('alert', 'AMOLED Black', 'True-black background with one blue accent. Easier on the eyes and on the battery.'),
+              _buildFeatureRow('dropzone', 'Liquid Glass Tiles', 'Every tile now has a glass fill, a blue bloom and a hairline rim.'),
               const SizedBox(height: 16),
-              const Text("🟢 New Features", style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold, fontSize: 16)),
+              const Text("🟢 New Features", style: TextStyle(color: Color(0xFF30D158), fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 8),
-              _buildFeatureRow('dropzone', 'Manual App Add', 'Drag & drop .exe files into the PC app to add them easily.'),
+              _buildFeatureRow('alert', 'Dynamic Island', 'Leave WinDeck while paired and a small pill keeps the connection on screen. Tap it to come back.'),
               _buildFeatureRow('airmouse', 'Landscape Mode', 'Toggle landscape rotation from the 3-dot menu!'),
-              _buildFeatureRow('timer', 'Clipboard to PC', 'Use the new paste icon in the top bar to send phone clipboard to PC.'),
+              _buildFeatureRow('timer', 'Clipboard to PC', 'Use the paste icon in the top bar to send phone clipboard to PC.'),
               const SizedBox(height: 20),
             ],
           ),
@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Awesome!', style: TextStyle(color: Color(0xFF0078d4), fontWeight: FontWeight.bold, fontSize: 16)),
+            child: const Text('Awesome!', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold, fontSize: 16)),
           ),
         ],
       ),
@@ -180,12 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('Disconnect?', style: TextStyle(color: Colors.white)),
         content: const Text('Do you want to disconnect from your PC and exit?', style: TextStyle(color: Colors.white70)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('No', style: TextStyle(color: Colors.cyan))),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('No', style: TextStyle(color: const Color(0xFF0A84FF)))),
           TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Yes', style: TextStyle(color: Colors.redAccent))),
         ],
       ),
@@ -227,9 +227,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0A0A12),
+        backgroundColor: const Color(0xFF000000),
         appBar: _isFullscreen ? null : AppBar(
-          backgroundColor: const Color(0xFF0A0A12),
+          backgroundColor: const Color(0xFF000000),
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: false,
@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 28, height: 28,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0078d4), Color(0xFF2196F3)],
+                    colors: [Color(0xFF0A84FF), Color(0xFF4DA3FF)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white,
                     )),
                     TextSpan(text: 'deck', style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0078d4),
+                      fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0A84FF),
                     )),
                   ],
                 ),
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
           actions: [
             // Sync clipboard to PC button
             IconButton(
-              icon: const Icon(Icons.paste_rounded, color: Colors.cyanAccent),
+              icon: const Icon(Icons.paste_rounded, color: const Color(0xFF0A84FF)),
               tooltip: 'Paste Phone Clipboard to PC',
               onPressed: () async {
                 final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Hamburger Menu (3-dot)
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded, color: Colors.white54),
-              color: const Color(0xFF1A1A2E),
+              color: const Color(0xFF0B0B0C),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               onSelected: (value) async {
                 switch (value) {
@@ -342,14 +342,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               },
               itemBuilder: (context) => [
-                _buildMenuItem(Icons.sync_rounded, 'Sync Layout', 'sync', const Color(0xFF0078d4)),
+                _buildMenuItem(Icons.sync_rounded, 'Sync Layout', 'sync', const Color(0xFF0A84FF)),
                 _buildMenuItem(
                   _isLandscape ? Icons.screen_lock_portrait_rounded : Icons.screen_lock_landscape_rounded,
                   _isLandscape ? 'Portrait Mode' : 'Landscape Mode',
                   'landscape',
                   Colors.greenAccent,
                 ),
-                _buildMenuItem(Icons.fullscreen_rounded, 'Fullscreen', 'fullscreen', const Color(0xFFa855f7)),
+                _buildMenuItem(Icons.fullscreen_rounded, 'Fullscreen', 'fullscreen', const Color(0xFF0A84FF)),
                 _buildMenuItem(Icons.settings_rounded, 'Settings', 'settings', Colors.white54),
                 const PopupMenuDivider(),
                 _buildMenuItem(Icons.power_settings_new_rounded, 'Disconnect', 'disconnect', Colors.redAccent),
@@ -389,17 +389,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF0078d4).withValues(alpha: 0.15) : Colors.transparent,
+                        color: isSelected ? const Color(0xFF0A84FF).withValues(alpha: 0.15) : Colors.transparent,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF0078d4).withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.06),
+                          color: isSelected ? const Color(0xFF0A84FF).withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.06),
                           width: 1,
                         ),
                       ),
                       child: Text(
                         pages.pages[index].name,
                         style: TextStyle(
-                          color: isSelected ? const Color(0xFF0078d4) : Colors.white38,
+                          color: isSelected ? const Color(0xFF0A84FF) : Colors.white38,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           fontSize: 13,
                         ),
@@ -452,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: isSelected ? 20 : 6,
                         height: 6,
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF0078d4) : Colors.white.withValues(alpha: 0.15),
+                          color: isSelected ? const Color(0xFF0A84FF) : Colors.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       );
@@ -484,7 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(color: Color(0xFF0078d4)),
+                  const CircularProgressIndicator(color: Color(0xFF0A84FF)),
                   const SizedBox(height: 24),
                   Text(
                     conn.connectionPhase == ConnectionPhase.rediscovering

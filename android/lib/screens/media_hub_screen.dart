@@ -17,7 +17,7 @@ class MediaHubScreen extends StatelessWidget {
         : media['artist'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A12),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -43,7 +43,7 @@ class MediaHubScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(40),
                 gradient: LinearGradient(
                   colors: hasMedia 
-                    ? [const Color(0xFF0078d4).withValues(alpha: 0.3), const Color(0xFF6C63FF).withValues(alpha: 0.2)]
+                    ? [const Color(0xFF0A84FF).withValues(alpha: 0.3), const Color(0xFF4DA3FF).withValues(alpha: 0.2)]
                     : [Colors.white.withValues(alpha: 0.05), Colors.white.withValues(alpha: 0.02)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -51,7 +51,7 @@ class MediaHubScreen extends StatelessWidget {
                 border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 boxShadow: hasMedia ? [
                   BoxShadow(
-                    color: const Color(0xFF0078d4).withValues(alpha: 0.15),
+                    color: const Color(0xFF0A84FF).withValues(alpha: 0.15),
                     blurRadius: 40, spreadRadius: 5,
                   ),
                 ] : [],
@@ -60,7 +60,7 @@ class MediaHubScreen extends StatelessWidget {
                 child: Icon(
                   hasMedia ? Icons.music_note_rounded : Icons.music_off_rounded,
                   size: 80,
-                  color: hasMedia ? const Color(0xFF0078d4) : Colors.white.withValues(alpha: 0.15),
+                  color: hasMedia ? const Color(0xFF0A84FF) : Colors.white.withValues(alpha: 0.15),
                 ),
               ),
             ),
@@ -112,7 +112,7 @@ class MediaHubScreen extends StatelessWidget {
                   icon: Icons.play_arrow_rounded,
                   size: 72,
                   iconSize: 40,
-                  color: const Color(0xFF0078d4),
+                  color: const Color(0xFF0A84FF),
                   iconColor: Colors.white,
                   onTap: () {
                     HapticFeedback.mediumImpact();
@@ -229,9 +229,9 @@ class _ControlButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(size / 3),
-          boxShadow: color == const Color(0xFF0078d4) ? [
+          boxShadow: color == const Color(0xFF0A84FF) ? [
             BoxShadow(
-              color: const Color(0xFF0078d4).withValues(alpha: 0.3),
+              color: const Color(0xFF0A84FF).withValues(alpha: 0.3),
               blurRadius: 20, spreadRadius: 2,
             ),
           ] : [],

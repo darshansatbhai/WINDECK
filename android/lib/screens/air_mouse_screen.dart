@@ -64,7 +64,7 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         title: const Text('Air Mouse & Presenter', style: TextStyle(color: Colors.white, fontSize: 18)),
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft, color: Colors.white),
@@ -77,7 +77,7 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF161622),
+              color: const Color(0xFF0B0B0C),
               border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
             ),
             child: Row(

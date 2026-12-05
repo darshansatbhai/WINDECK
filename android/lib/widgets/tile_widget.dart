@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:vibration/vibration.dart';
 import '../screens/air_mouse_screen.dart';
 import '../screens/camera_stream_screen.dart';
+import '../theme/windeck_theme.dart';
 
 class IconMapper {
   static const Map<String, IconData> _map = {
@@ -299,7 +300,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
   void _showSliderSheet() {
     final conn = context.read<ConnectionProvider>();
     final isVolume = widget.tile.payload == 'volume';
-    final color = isVolume ? const Color(0xFF0078d4) : const Color(0xFFf59e0b);
+    final color = isVolume ? const Color(0xFF0A84FF) : const Color(0xFFf59e0b);
     final icon = isVolume ? Icons.volume_up_rounded : Icons.brightness_6_rounded;
     final label = isVolume ? 'Volume' : 'Brightness';
     
@@ -311,7 +312,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
           height: 320,
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF161622),
+            color: const Color(0xFF0B0B0C),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
@@ -450,20 +451,10 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
     final bool isExeIcon = widget.tile.iconType == 'exe' || isApp;
     final bool isWebTile = faviconUrl.isNotEmpty;
 
-    // Tile colors
-    Color tileColor;
-    Color tileBorderColor;
-    if (_isGestureTile) {
-      final isVol = widget.tile.payload == 'volume';
-      tileColor = (isVol ? const Color(0xFF0078d4) : const Color(0xFFf59e0b)).withValues(alpha: 0.12);
-      tileBorderColor = (isVol ? const Color(0xFF0078d4) : const Color(0xFFf59e0b)).withValues(alpha: 0.25);
-    } else if (isEmpty) {
-      tileColor = Colors.white.withValues(alpha: 0.03);
-      tileBorderColor = Colors.white.withValues(alpha: 0.08);
-    } else {
-      tileColor = const Color(0xFF0078d4).withValues(alpha: 0.10);
-      tileBorderColor = const Color(0xFF0078d4).withValues(alpha: 0.20);
-    }
+    // AMOLED glass tile: near-black fill with a whisper of white and a hairline
+    // rim. Blue stays on buttons and interactive chrome, not on every card.
+    final Color tileColor = Colors.white.withValues(alpha: 0.02);
+    const Color tileBorderColor = Wd.hairline;
 
     return GestureDetector(
       onTap: _handleTap,
@@ -474,11 +465,15 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
         scale: _scaleAnimation,
         child: Container(
           decoration: BoxDecoration(
-            color: tileColor,
+            color: isEmpty ? tileColor : null,
+            gradient: isEmpty
+                ? null
+                : Wd.glassGradient(strength: _isGestureTile ? 1.2 : 1),
             borderRadius: BorderRadius.circular(24),
-            border: isEmpty 
-              ? Border.all(color: tileBorderColor, width: 1, style: BorderStyle.solid)
-              : Border.all(color: tileBorderColor, width: 1.5),
+            border: Border.all(color: tileBorderColor, width: 1),
+            boxShadow: const [
+              BoxShadow(color: Wd.rimDark, blurRadius: 22, spreadRadius: -14),
+            ],
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -551,7 +546,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                   child: Text(
                     widget.tile.title,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
+                      color: Wd.ink2,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),

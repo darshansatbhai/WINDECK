@@ -31,7 +31,7 @@ const io = new Server(server, { cors: { origin: '*' } });
 const PORT = 3000;
 const BROADCAST_PORT = 3001;
 const serverName = os.hostname();
-const SERVER_VERSION = '2.4.0';
+const SERVER_VERSION = '2.5.0';
 
 // Network & Encoding logic
 function getLocalIp() {
@@ -168,6 +168,16 @@ if (!fs.existsSync(downloadsFolder)) {
     fs.mkdirSync(downloadsFolder, { recursive: true });
 }
 
+// One-time links for "Send to Phone": token -> { path, name, expiresAt }
+const pendingDownloads = new Map();
+
+function prunePendingDownloads() {
+    const now = Date.now();
+    for (const [token, entry] of pendingDownloads) {
+        if (entry.expiresAt < now) pendingDownloads.delete(token);
+    }
+}
+
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         cb(null, downloadsFolder)
@@ -205,12 +215,24 @@ app.post('/upload', upload.single('file'), (req, res) => {
 });
 
 // PC to Phone File Download Endpoint
+// Single-use link, expires in 10 minutes and can only serve the one file the
+// user picked in the desktop UI - no arbitrary path reads from the LAN.
 app.get('/download-file', (req, res) => {
-    const filePath = req.query.path;
-    if (!filePath || !fs.existsSync(filePath)) {
+    const token = String(req.query.token || '');
+    const entry = pendingDownloads.get(token);
+    if (!entry) {
+        return res.status(401).send('Invalid or expired transfer link');
+    }
+    if (entry.expiresAt < Date.now()) {
+        pendingDownloads.delete(token);
+        return res.status(410).send('Transfer link expired, send the file again');
+    }
+    pendingDownloads.delete(token);
+    if (!fs.existsSync(entry.path)) {
         return res.status(404).send('File not found');
     }
-    res.download(filePath);
+    logToFile(`[DropZone] Phone is downloading: ${entry.name}`);
+    res.download(entry.path, entry.name);
 });
 
 // Camera View Endpoint for OBS Virtual Camera
@@ -576,14 +598,28 @@ module.exports = {
         });
     },
     sendFileToPhone: (filePath) => {
-        if (activeClientSocket && activeClientSocket.authenticated) {
-            const ip = getLocalIp();
-            const downloadUrl = `http://${ip}:${PORT}/download-file?path=${encodeURIComponent(filePath)}`;
-            activeClientSocket.emit('file-offer', downloadUrl);
-            logToFile(`[DropZone] Sent file-offer to phone: ${downloadUrl}`);
-        } else {
-            logToFile(`[DropZone] Cannot send file, no authenticated client connected.`);
+        const target = (activeClientSocket && activeClientSocket.connected && activeClientSocket.authenticated)
+            ? activeClientSocket
+            : Array.from(io.sockets.sockets.values()).find((s) => s.authenticated);
+
+        if (!target) {
+            logToFile('[DropZone] Cannot send file, no authenticated client connected.');
+            return { success: false, error: 'No phone connected' };
         }
+        if (!filePath || !fs.existsSync(filePath)) {
+            logToFile(`[DropZone] Cannot send file, not found: ${filePath}`);
+            return { success: false, error: 'File not found' };
+        }
+
+        prunePendingDownloads();
+        const token = require('crypto').randomBytes(24).toString('hex');
+        const name = path.basename(filePath);
+        pendingDownloads.set(token, { path: filePath, name, expiresAt: Date.now() + 10 * 60 * 1000 });
+
+        const downloadUrl = `http://${getLocalIp()}:${PORT}/download-file?token=${token}&name=${encodeURIComponent(name)}`;
+        target.emit('file-offer', downloadUrl);
+        logToFile(`[DropZone] Sent file-offer to phone: ${name}`);
+        return { success: true, name };
     }
 };
 

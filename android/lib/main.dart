@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'globals.dart';
 import 'services/update_service.dart';
+import 'services/dynamic_island_service.dart';
+import 'theme/windeck_theme.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -86,7 +88,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF161622),
+          backgroundColor: const Color(0xFF0B0B0C),
           title: Text('Update Available: v${update['version']}', style: const TextStyle(color: Colors.white)),
           content: isDownloading
               ? Column(
@@ -94,7 +96,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
                   children: [
                     const Text('Downloading update...', style: TextStyle(color: Colors.white70)),
                     const SizedBox(height: 16),
-                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0078d4)),
+                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0A84FF)),
                   ],
                 )
               : Text('A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}', style: const TextStyle(color: Colors.white70)),
@@ -112,7 +114,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed.')));
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0078d4)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
               child: const Text('Update', style: TextStyle(color: Colors.white)),
             ),
           ],
@@ -132,7 +134,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
       context: ctx,
       barrierDismissible: false,
       builder: (dialogCtx) => Dialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -143,13 +145,13 @@ class _WinDeckAppState extends State<WinDeckApp> {
                 width: 72, height: 72,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [const Color(0xFF0078d4).withValues(alpha: 0.2), const Color(0xFF0078d4).withValues(alpha: 0.05)],
+                    colors: [const Color(0xFF0A84FF).withValues(alpha: 0.2), const Color(0xFF0A84FF).withValues(alpha: 0.05)],
                     begin: Alignment.topLeft, end: Alignment.bottomRight,
                   ),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF0078d4).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.3)),
                 ),
-                child: const Icon(Icons.notifications_active_rounded, color: Color(0xFF0078d4), size: 34),
+                child: const Icon(Icons.notifications_active_rounded, color: Color(0xFF0A84FF), size: 34),
               ),
               const SizedBox(height: 20),
               const Text('Stay Connected', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
@@ -168,7 +170,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
                     await Permission.notification.request();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0078d4),
+                    backgroundColor: const Color(0xFF0A84FF),
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
@@ -193,17 +195,19 @@ class _WinDeckAppState extends State<WinDeckApp> {
     return MaterialApp(
       navigatorKey: navigatorKey,
       title: 'WinDeck',
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF1E1E2C),
-        primarySwatch: Colors.cyan,
-      ),
+      theme: Wd.theme,
+      // The dynamic-island watcher sits above the navigator so it can observe the
+      // app lifecycle without touching any screen.
       initialRoute: '/',
+      builder: (context, child) =>
+          _IslandWatcher(child: child ?? const SizedBox.shrink()),
       routes: {
         '/': (context) => !_permissionsGranted
             ? const Scaffold(
-                backgroundColor: Color(0xFF1E1E2C),
-                body: Center(child: CircularProgressIndicator(color: Colors.cyanAccent)),
+                backgroundColor: Wd.black,
+                body: Center(
+                  child: CircularProgressIndicator(color: Wd.accent),
+                ),
               )
             : (_showIntro ? IntroScreen() : const DiscoveryScreen()),
         '/intro': (context) => IntroScreen(),
@@ -213,4 +217,90 @@ class _WinDeckAppState extends State<WinDeckApp> {
       },
     );
   }
+}
+
+/// Keeps the floating "dynamic island" pill in sync with the app lifecycle:
+/// while WinDeck is paired and the user leaves the app, the pill keeps the live
+/// connection visible over the home screen; coming back hides it again.
+class _IslandWatcher extends StatefulWidget {
+  const _IslandWatcher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_IslandWatcher> createState() => _IslandWatcherState();
+}
+
+class _IslandWatcherState extends State<_IslandWatcher>
+    with WidgetsBindingObserver {
+  bool _islandVisible = false;
+  bool _askedThisSession = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Prime the overlay host while we are still in the foreground.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      DynamicIsland.prepare();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    DynamicIsland.hide();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _enterBackground();
+    } else if (state == AppLifecycleState.resumed) {
+      _enterForeground();
+    }
+  }
+
+  Future<void> _enterBackground() async {
+    if (!mounted) return;
+    final conn = context.read<ConnectionProvider>();
+    if (!conn.isConnected) return;
+
+    if (!await DynamicIsland.isSupported()) {
+      await _askForOverlayAccess();
+      return;
+    }
+
+    final subtitle =
+        conn.serverIp.isEmpty || conn.serverIp == 'localhost'
+            ? 'Connected'
+            : 'Connected \u00b7 ${conn.serverIp}';
+
+    _islandVisible = true;
+    await DynamicIsland.show(title: 'WinDeck', subtitle: subtitle);
+  }
+
+  Future<void> _enterForeground() async {
+    if (!_islandVisible) return;
+    _islandVisible = false;
+    await DynamicIsland.hide();
+  }
+
+  /// Asks once per install for the "display over other apps" permission, which
+  /// is what lets the pill float above the home screen.
+  Future<void> _askForOverlayAccess() async {
+    if (_askedThisSession) return;
+    _askedThisSession = true;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('windeck_island_prompted') ?? false) return;
+    await prefs.setBool('windeck_island_prompted', true);
+
+    await Permission.systemAlertWindow.request();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

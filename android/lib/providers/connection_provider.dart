@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import '../services/socket_service.dart';
 import '../services/discovery_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:open_filex/open_filex.dart';
+import '../services/file_transfer_service.dart';
 
 /// Phases of the connection lifecycle, used by the UI overlay.
 enum ConnectionPhase {
@@ -324,52 +325,164 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     Clipboard.setData(ClipboardData(text: text));
   }
 
-  void _onFileOffer(String url) async {
-    try {
-      final uri = Uri.parse(url);
-      final filename = uri.queryParameters['path']?.split(RegExp(r'[/\\]')).last ?? 'Unknown File';
+  final FileTransferService _fileTransfer = FileTransferService();
 
-      if (_navigatorKey != null && _navigatorKey.currentContext != null) {
-        showDialog(
-          context: _navigatorKey.currentContext!,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF1E1E2C),
-            title: const Text('Incoming File', style: TextStyle(color: Colors.white)),
-            content: Text('PC wants to send:\n$filename\n\nDo you want to accept this file?', style: const TextStyle(color: Colors.white70)),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('File transfer declined'), behavior: SnackBarBehavior.floating),
-                  );
-                },
-                child: const Text('Decline', style: TextStyle(color: Colors.redAccent)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan),
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  } else {
-                    consoleLog('Cannot launch file download URL: $url');
-                  }
-                },
-                child: const Text('Accept', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-              ),
-            ],
+  void _onFileOffer(String url) async {
+    final fileName = _fileNameFromTransferUrl(url);
+    final ctx = _navigatorKey?.currentContext;
+
+    // App is backgrounded: accept quietly so the offer is not lost.
+    if (ctx == null || !ctx.mounted) {
+      await _downloadOfferedFile(url, fileName, null);
+      return;
+    }
+
+    final accepted = await showDialog<bool>(
+      context: ctx,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF070708),
+        title: const Text('Incoming File', style: TextStyle(color: Colors.white)),
+        content: Text(
+          'PC wants to send:\n$fileName\n\nDo you want to accept this file?',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Decline', style: TextStyle(color: Colors.redAccent)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: const Text('Accept', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+
+    if (accepted != true) {
+      consoleLog('File transfer declined: $fileName');
+      return;
+    }
+
+    await _downloadOfferedFile(url, fileName, ctx);
+  }
+
+  Future<void> _downloadOfferedFile(String url, String fileName, BuildContext? ctx) async {
+    final progress = ValueNotifier<double>(0);
+    BuildContext? progressCtx;
+
+    if (ctx != null && ctx.mounted) {
+      showDialog(
+        context: ctx,
+        barrierDismissible: false,
+        builder: (dialogCtx) {
+          progressCtx = dialogCtx;
+          return AlertDialog(
+            backgroundColor: const Color(0xFF070708),
+            title: const Text('Receiving file', style: TextStyle(color: Colors.white)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(fileName, style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 16),
+                ValueListenableBuilder<double>(
+                  valueListenable: progress,
+                  builder: (_, value, __) => LinearProgressIndicator(
+                    value: value <= 0 ? null : value,
+                    backgroundColor: Colors.white12,
+                    color: const Color(0xFF0A84FF),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    // Make sure the progress dialog is actually on screen before we pop it.
+    await WidgetsBinding.instance.endOfFrame;
+
+    String? savedPath;
+    String? error;
+    try {
+      savedPath = await _fileTransfer.downloadFromPc(
+        url: url,
+        fileName: fileName,
+        onProgress: (received, total) {
+          if (total > 0) progress.value = received / total;
+        },
+      );
+    } catch (e) {
+      error = e.toString();
+    }
+
+    if (progressCtx != null && progressCtx!.mounted) {
+      Navigator.of(progressCtx!).pop();
+    }
+    progress.dispose();
+
+    final saved = savedPath;
+    if (saved == null) {
+      consoleLog('Could not receive $fileName: $error');
+      if (ctx != null && ctx.mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          SnackBar(
+            content: Text('Could not receive $fileName'),
+            behavior: SnackBarBehavior.floating,
           ),
         );
-      } else {
-        // Fallback if no context
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
       }
-    } catch (e) {
-      consoleLog('Error launching file download: $e');
+      return;
     }
+
+    consoleLog('File saved to $saved');
+
+    if (ctx == null || !ctx.mounted) return;
+
+    await showDialog<void>(
+      context: ctx,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF070708),
+        title: const Text('File received', style: TextStyle(color: Colors.white)),
+        content: Text('Saved to:\n$saved', style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Close'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
+            onPressed: () async {
+              Navigator.pop(dialogCtx);
+              final result = await OpenFilex.open(saved);
+              if (result.type != ResultType.done) {
+                consoleLog('Could not open file: ${result.message}');
+              }
+            },
+            child: const Text('Open', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _fileNameFromTransferUrl(String url) {
+    try {
+      final params = Uri.parse(url).queryParameters;
+      final named = (params['name'] ?? '').trim();
+      if (named.isNotEmpty) return Uri.decodeComponent(named);
+      final parts = (params['path'] ?? '')
+          .split(RegExp(r'[/\\]'))
+          .where((part) => part.trim().isNotEmpty)
+          .toList();
+      if (parts.isNotEmpty) return parts.last;
+    } catch (_) {
+      // Fall through to the generic name.
+    }
+    return 'WinDeck file';
   }
 
   void syncPhoneClipboardToPc(String text) {

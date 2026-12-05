@@ -134,7 +134,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
     _tutorialCoachMark = TutorialCoachMark(
       targets: targets,
-      colorShadow: const Color(0xFF0078d4),
+      colorShadow: const Color(0xFF0A84FF),
       textSkip: "SKIP",
       paddingFocus: 10,
       opacityShadow: 0.85,
@@ -184,7 +184,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         title: const Text('Enter IP Manually', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -220,7 +220,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid IP Address.')));
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0078d4)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
             child: const Text('Connect', style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -255,7 +255,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   bottom: MediaQuery.of(context).viewInsets.bottom + 24,
                 ),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF161622),
+                  color: Color(0xFF0B0B0C),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(32),
                     topRight: Radius.circular(32),
@@ -365,11 +365,11 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                 )
                               ];
                             } else if (isCurrent) {
-                              boxBgColor = const Color(0xFF0078d4).withValues(alpha: 0.15);
-                              borderColor = const Color(0xFF0078d4);
+                              boxBgColor = const Color(0xFF0A84FF).withValues(alpha: 0.15);
+                              borderColor = const Color(0xFF0A84FF);
                               glow = [
                                 BoxShadow(
-                                  color: const Color(0xFF0078d4).withValues(alpha: 0.5),
+                                  color: const Color(0xFF0A84FF).withValues(alpha: 0.5),
                                   blurRadius: 10,
                                   spreadRadius: 1,
                                 )
@@ -439,7 +439,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                 });
                               }),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isSuccess ? Colors.greenAccent : const Color(0xFF0078d4),
+                        backgroundColor: isSuccess ? Colors.greenAccent : const Color(0xFF0A84FF),
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: Colors.white10,
                         disabledForegroundColor: Colors.white30,
@@ -522,7 +522,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: const Color(0xFF0A0A12).withValues(alpha: 0.95),
+      barrierColor: const Color(0xFF000000).withValues(alpha: 0.95),
       builder: (ctx) {
         // Auto-navigate after animation plays
         Future.delayed(const Duration(milliseconds: 2500), () {
@@ -575,7 +575,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Center(child: CircularProgressIndicator(color: Color(0xFF0078d4))),
+      builder: (ctx) => const Center(child: CircularProgressIndicator(color: Color(0xFF0A84FF))),
     );
 
     final conn = context.read<ConnectionProvider>();
@@ -607,13 +607,13 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         title: const Text('Exit WinDeck?', style: TextStyle(color: Colors.white)),
         content: const Text('Are you sure you want to exit the application?', style: TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No', style: TextStyle(color: Colors.cyan)),
+            child: const Text('No', style: TextStyle(color: const Color(0xFF0A84FF))),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -628,7 +628,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('How to Connect', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Column(
@@ -644,9 +644,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0078d4).withValues(alpha: 0.1),
+                color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF0078d4).withValues(alpha: 0.2)),
+                border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,7 +657,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () {},
-                    child: const Text('https://www.daarshannexaa.in', style: TextStyle(color: Color(0xFF0078d4), fontSize: 13, decoration: TextDecoration.underline)),
+                    child: const Text('https://www.daarshannexaa.in', style: TextStyle(color: Color(0xFF0A84FF), fontSize: 13, decoration: TextDecoration.underline)),
                   ),
                 ],
               ),
@@ -667,7 +667,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Got it', style: TextStyle(color: Color(0xFF0078d4), fontWeight: FontWeight.bold)),
+            child: const Text('Got it', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -679,7 +679,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0C0C14),
+        backgroundColor: const Color(0xFF000000),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -719,7 +719,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         style: TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0078d4),
+                          color: const Color(0xFF0A84FF),
                           height: 0.8,
                           letterSpacing: -1,
                         ),
@@ -769,9 +769,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                         icon: const Icon(Icons.edit_rounded, size: 18),
                                         label: const Text('Can\'t find your PC? Enter IP manually'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: const Color(0xFF0078d4),
+                                          foregroundColor: const Color(0xFF0A84FF),
                                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                          backgroundColor: const Color(0xFF0078d4).withValues(alpha: 0.1),
+                                          backgroundColor: const Color(0xFF0A84FF).withValues(alpha: 0.1),
                                         ),
                                       ),
                                     ],
@@ -800,10 +800,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                     width: 48,
                                     height: 48,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0078d4).withValues(alpha: 0.1),
+                                      color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: const Icon(Icons.desktop_windows_rounded, color: Color(0xFF0078d4)),
+                                    child: const Icon(Icons.desktop_windows_rounded, color: Color(0xFF0A84FF)),
                                   ),
                                   title: Text(
                                     server['name'] ?? 'Windows PC',
@@ -839,8 +839,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     icon: const Icon(Icons.qr_code_scanner_rounded, size: 18, color: Colors.white),
                     label: const Text('Scan QR instead', style: TextStyle(fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0078d4).withOpacity(0.2),
-                      foregroundColor: const Color(0xFF0078d4),
+                      backgroundColor: const Color(0xFF0A84FF).withOpacity(0.2),
+                      foregroundColor: const Color(0xFF0A84FF),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

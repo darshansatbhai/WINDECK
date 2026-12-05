@@ -54,7 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF161622),
+          backgroundColor: const Color(0xFF0B0B0C),
           title: Text('Update Available: v${update['version']}', style: const TextStyle(color: Colors.white)),
           content: isDownloading
               ? Column(
@@ -62,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     const Text('Downloading update...', style: TextStyle(color: Colors.white70)),
                     const SizedBox(height: 16),
-                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0078d4)),
+                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0A84FF)),
                   ],
                 )
               : Text('A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}', style: const TextStyle(color: Colors.white70)),
@@ -80,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed.')));
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0078d4)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
               child: const Text('Update', style: TextStyle(color: Colors.white)),
             ),
           ],
@@ -135,7 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _sectionLabel(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 16, 0, 8),
-    child: Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0078d4), letterSpacing: 1.5)),
+    child: Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
   );
 
   @override
@@ -144,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final pages = context.watch<PagesProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C14),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -166,18 +166,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               margin: const EdgeInsets.only(bottom: 8, top: 8),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF0078d4).withValues(alpha: 0.15), Colors.transparent],
+                  colors: [const Color(0xFF0A84FF).withValues(alpha: 0.15), Colors.transparent],
                   begin: Alignment.topLeft, end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFF0078d4).withValues(alpha: 0.2)),
+                border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
                   Container(
                     width: 44, height: 44,
-                    decoration: BoxDecoration(color: const Color(0xFF0078d4).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.phone_android_rounded, color: Color(0xFF0078d4), size: 22),
+                    decoration: BoxDecoration(color: const Color(0xFF0A84FF).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.phone_android_rounded, color: Color(0xFF0A84FF), size: 22),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -203,22 +203,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _settingsTile(icon: Icons.tune_rounded, iconColor: Colors.orangeAccent, title: 'Preferences', subtitle: 'Haptics, sound, clipboard, auto-switch', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPreferencesScreen()))),
 
               _sectionLabel('PAGES'),
-              _settingsTile(icon: Icons.layers_rounded, iconColor: Colors.purpleAccent, title: 'Manage Pages', subtitle: 'Rename, delete, or rearrange your deck pages', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsPagesScreen(pages: pages)))),
+              _settingsTile(icon: Icons.layers_rounded, iconColor: const Color(0xFF4DA3FF), title: 'Manage Pages', subtitle: 'Rename, delete, or rearrange your deck pages', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsPagesScreen(pages: pages)))),
             ],
 
             _sectionLabel('PRIVACY & INFO'),
             _settingsTile(icon: Icons.shield_rounded, iconColor: Colors.greenAccent, title: 'Data & Privacy', subtitle: '100% local — no data leaves your network', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsDataPrivacyScreen()))),
-            _settingsTile(icon: Icons.notifications_rounded, iconColor: const Color(0xFF0078d4), title: 'Notifications', subtitle: 'Connection and file alerts', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsNotificationsScreen()))),
+            _settingsTile(icon: Icons.notifications_rounded, iconColor: const Color(0xFF0A84FF), title: 'Notifications', subtitle: 'Connection and file alerts', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsNotificationsScreen()))),
 
             _sectionLabel('HELP & LEGAL'),
-            _settingsTile(icon: Icons.help_rounded, iconColor: Colors.cyanAccent, title: 'How to Use', subtitle: 'Step-by-step guide to WinDeck', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsHelpScreen()))),
+            _settingsTile(icon: Icons.help_rounded, iconColor: const Color(0xFF0A84FF), title: 'How to Use', subtitle: 'Step-by-step guide to WinDeck', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsHelpScreen()))),
             _settingsTile(icon: Icons.gavel_rounded, iconColor: Colors.white54, title: 'Legal & Privacy Policy', subtitle: 'Terms, licenses, and policies', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsLegalScreen()))),
 
             _sectionLabel('ABOUT'),
-            _settingsTile(icon: Icons.info_rounded, iconColor: const Color(0xFF0078d4), title: 'About & Credits', subtitle: 'Developer info, inspiration, tech used', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsAboutScreen()))),
+            _settingsTile(icon: Icons.info_rounded, iconColor: const Color(0xFF0A84FF), title: 'About & Credits', subtitle: 'Developer info, inspiration, tech used', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsAboutScreen()))),
             _settingsTile(
               icon: Icons.system_update_rounded, 
-              iconColor: Colors.pinkAccent, 
+              iconColor: const Color(0xFF0A84FF), 
               title: 'Check for Updates', 
               subtitle: _isCheckingForUpdate ? 'Checking...' : 'Check if a newer version is available', 
               onTap: _isCheckingForUpdate ? () {} : _checkForUpdate,
@@ -239,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Device Name', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: TextField(
@@ -257,7 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           TextButton(
             onPressed: () { conn.setDeviceName(ctrl.text.trim()); Navigator.pop(ctx); },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF0078d4), fontWeight: FontWeight.bold)),
+            child: const Text('Save', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -330,7 +330,7 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     return _SubScreen(
       title: 'Manage Pages',
       icon: Icons.layers_rounded,
-      iconColor: Colors.purpleAccent,
+      iconColor: const Color(0xFF4DA3FF),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
@@ -366,7 +366,7 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
                   Container(
                     width: 8, height: 8,
                     decoration: BoxDecoration(
-                      color: isCustom ? Colors.purpleAccent : const Color(0xFF0078d4),
+                      color: isCustom ? const Color(0xFF4DA3FF) : const Color(0xFF0A84FF),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -408,7 +408,7 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Rename Page', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: TextField(
@@ -424,7 +424,7 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           TextButton(
             onPressed: () { if (ctrl.text.trim().isNotEmpty) pages.renamePage(index, ctrl.text.trim()); Navigator.pop(ctx); },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF0078d4), fontWeight: FontWeight.bold)),
+            child: const Text('Save', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -435,7 +435,7 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF0B0B0C),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete Page', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text('Delete "${pages.pages[index].name}"? This cannot be undone.', style: const TextStyle(color: Colors.white70)),
@@ -465,7 +465,7 @@ class SettingsDataPrivacyScreen extends StatelessWidget {
         _PrivacyCard(icon: Icons.wifi_rounded, color: Colors.greenAccent, title: '100% Local & Offline', body: 'All communication happens directly between your PC and phone over your local Wi-Fi. WinDeck never uses the internet.'),
         _PrivacyCard(icon: Icons.analytics_outlined, color: Colors.greenAccent, title: 'No Data Collection', body: 'WinDeck collects zero analytics, usage data, crash reports, or personal information. Your layout and settings stay only on your device.'),
         _PrivacyCard(icon: Icons.share_outlined, color: Colors.greenAccent, title: 'No Third-Party Sharing', body: 'Your data is never shared with third parties. There are no ads, no tracking, and no telemetry services.'),
-        _PrivacyCard(icon: Icons.folder_zip_outlined, color: const Color(0xFF0078d4), title: 'File Transfers Stay Local', body: 'Files sent via DropZone go directly over Wi-Fi — never through a cloud or external server.'),
+        _PrivacyCard(icon: Icons.folder_zip_outlined, color: const Color(0xFF0A84FF), title: 'File Transfers Stay Local', body: 'Files sent via DropZone go directly over Wi-Fi — never through a cloud or external server.'),
       ],
     );
   }
@@ -578,21 +578,21 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
     return _SubScreen(
       title: 'Notifications',
       icon: Icons.notifications_rounded,
-      iconColor: const Color(0xFF0078d4),
+      iconColor: const Color(0xFF0A84FF),
       children: [
         _SubSection(label: 'DEVICE EVENTS', children: [
           SwitchListTile(
             title: const Text('Device Connected', style: TextStyle(color: Colors.white)),
             subtitle: Text('Alert when a phone pairs successfully', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
             value: _onConnect,
-            activeThumbColor: const Color(0xFF0078d4),
+            activeThumbColor: const Color(0xFF0A84FF),
             onChanged: (v) => _handleToggle('notif_connect', v, (newVal) => setState(() => _onConnect = newVal)),
           ),
           SwitchListTile(
             title: const Text('Device Disconnected', style: TextStyle(color: Colors.white)),
             subtitle: Text('Alert when a paired phone disconnects', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
             value: _onDisconnect,
-            activeThumbColor: const Color(0xFF0078d4),
+            activeThumbColor: const Color(0xFF0A84FF),
             onChanged: (v) => _handleToggle('notif_disconnect', v, (newVal) => setState(() => _onDisconnect = newVal)),
           ),
         ]),
@@ -601,7 +601,7 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
             title: const Text('File Received', style: TextStyle(color: Colors.white)),
             subtitle: Text('Alert when a file arrives from your phone', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
             value: _onFile,
-            activeThumbColor: const Color(0xFF0078d4),
+            activeThumbColor: const Color(0xFF0A84FF),
             onChanged: (v) => _handleToggle('notif_file', v, (newVal) => setState(() => _onFile = newVal)),
           ),
         ]),
@@ -619,7 +619,7 @@ class SettingsHelpScreen extends StatelessWidget {
     return _SubScreen(
       title: 'How to Use',
       icon: Icons.help_rounded,
-      iconColor: Colors.cyanAccent,
+      iconColor: const Color(0xFF0A84FF),
       children: [
         _HelpStep(n: 1, title: 'Start the Server', body: 'Open WinDeck on your PC. Enter a room name and click "Start Server". A 6-digit Pairing Code will appear on the dashboard.'),
         _HelpStep(n: 2, title: 'Connect Your Phone', body: 'Open WinDeck on your Android phone. Both devices must be on the same Wi-Fi. The app will auto-discover your PC, or enter the Pairing Code manually.'),
@@ -654,7 +654,7 @@ class _HelpStep extends StatelessWidget {
         children: [
           Container(
             width: 28, height: 28,
-            decoration: BoxDecoration(color: const Color(0xFF0078d4), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: const Color(0xFF0A84FF), borderRadius: BorderRadius.circular(8)),
             child: Center(child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13))),
           ),
           const SizedBox(width: 12),
@@ -735,7 +735,7 @@ class SettingsAboutScreen extends StatelessWidget {
     return _SubScreen(
       title: 'About & Credits',
       icon: Icons.info_rounded,
-      iconColor: const Color(0xFF0078d4),
+      iconColor: const Color(0xFF0A84FF),
       children: [
         // Developer Card
         Container(
@@ -743,23 +743,23 @@ class SettingsAboutScreen extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [const Color(0xFF0078d4).withValues(alpha: 0.15), Colors.transparent],
+              colors: [const Color(0xFF0A84FF).withValues(alpha: 0.15), Colors.transparent],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF0078d4).withValues(alpha: 0.25)),
+            border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.25)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('DEVELOPER', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0078d4), letterSpacing: 1.5)),
+              const Text('DEVELOPER', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Container(
                     width: 50, height: 50,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF0078d4), Color(0xFF2196F3)]),
+                      gradient: const LinearGradient(colors: [Color(0xFF0A84FF), Color(0xFF4DA3FF)]),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Center(child: Text('DS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16))),
@@ -781,7 +781,7 @@ class SettingsAboutScreen extends StatelessWidget {
               Wrap(
                 spacing: 8, runSpacing: 8,
                 children: [
-                  _SocialBtn(icon: Icons.language_rounded, label: 'Portfolio', color: const Color(0xFF0078d4), onTap: () => _openUrl('https://www.daarshannexaa.in/')),
+                  _SocialBtn(icon: Icons.language_rounded, label: 'Portfolio', color: const Color(0xFF0A84FF), onTap: () => _openUrl('https://www.daarshannexaa.in/')),
                   _SocialBtn(icon: Icons.code_rounded, label: 'GitHub', color: Colors.white70, onTap: () => _openUrl('https://github.com/satbhai444')),
                   _SocialBtn(icon: Icons.camera_alt_rounded, label: 'Instagram', color: Colors.pinkAccent, onTap: () => _openUrl('https://www.instagram.com/darshannn.0801')),
                   _SocialBtn(icon: Icons.work_rounded, label: 'LinkedIn', color: Colors.blueAccent, onTap: () => _openUrl('https://linkedin.com/in/darshan-satbhai')),
@@ -815,9 +815,9 @@ class SettingsAboutScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.open_in_new_rounded, color: Color(0xFF0078d4), size: 14),
+                    const Icon(Icons.open_in_new_rounded, color: Color(0xFF0A84FF), size: 14),
                     const SizedBox(width: 6),
-                    Text('Visit phonedeck.io', style: const TextStyle(color: Color(0xFF0078d4), fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('Visit phonedeck.io', style: const TextStyle(color: Color(0xFF0A84FF), fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -841,7 +841,7 @@ class SettingsAboutScreen extends StatelessWidget {
               Wrap(
                 spacing: 8, runSpacing: 8,
                 children: [
-                  _TechChip(label: 'Flutter', icon: Icons.phone_android_rounded, color: Colors.cyanAccent),
+                  _TechChip(label: 'Flutter', icon: Icons.phone_android_rounded, color: const Color(0xFF0A84FF)),
                   _TechChip(label: 'Electron', icon: Icons.desktop_windows_rounded, color: Colors.blueAccent),
                   _TechChip(label: 'Socket.IO', icon: Icons.bolt_rounded, color: Colors.amberAccent),
                   _TechChip(label: 'Express.js', icon: Icons.cloud_rounded, color: Colors.greenAccent),
@@ -930,7 +930,7 @@ class _SubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C14),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -968,7 +968,7 @@ class _SubSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 0, 4),
-          child: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0078d4), letterSpacing: 1.5)),
+          child: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
         ),
         Container(
           decoration: BoxDecoration(

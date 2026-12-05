@@ -91,7 +91,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               width: 250,
               height: 250,
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFF0078d4), width: 3),
+                border: Border.all(color: const Color(0xFF0A84FF), width: 3),
                 borderRadius: BorderRadius.circular(20),
               ),
             ),

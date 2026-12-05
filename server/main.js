@@ -223,9 +223,14 @@ ipcMain.on('request-apps', async (event) => {
 });
 
 ipcMain.on('send-file-to-phone', (event, filePath) => {
-    if (serverInstance) {
-        serverInstance.sendFileToPhone(filePath);
+    let result = { success: false, error: 'Server not ready' };
+    try {
+        if (serverInstance) result = serverInstance.sendFileToPhone(filePath);
+    } catch (err) {
+        console.error('send-file-to-phone failed:', err);
+        result = { success: false, error: 'Transfer failed' };
     }
+    event.reply('file-send-status', result);
 });
 ipcMain.on('trigger-update', () => {
     autoUpdater.quitAndInstall();

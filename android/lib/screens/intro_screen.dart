@@ -50,7 +50,7 @@ class _IntroScreenState extends State<IntroScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0E),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Column(
           children: [
@@ -73,13 +73,13 @@ class _IntroScreenState extends State<IntroScreen> {
                           width: 100,
                           height: 100,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0078D4).withValues(alpha: 0.1),
+                            color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             _slides[index]['icon'],
                             size: 48,
-                            color: const Color(0xFF0078D4),
+                            color: const Color(0xFF0A84FF),
                           ),
                         ),
                         const SizedBox(height: 40),
@@ -123,7 +123,7 @@ class _IntroScreenState extends State<IntroScreen> {
                         width: _currentPage == index ? 24 : 8,
                         decoration: BoxDecoration(
                           color: _currentPage == index
-                              ? const Color(0xFF0078D4)
+                              ? const Color(0xFF0A84FF)
                               : Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -133,7 +133,7 @@ class _IntroScreenState extends State<IntroScreen> {
                   ElevatedButton(
                     onPressed: _onNext,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0078D4),
+                      backgroundColor: const Color(0xFF0A84FF),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(
