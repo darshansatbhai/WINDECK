@@ -12,6 +12,7 @@
   "build": {
     "appId": "com.windeck.server",
     "productName": "WinDeck Server",
+    "artifactName": "WinDeck-Server-Setup-${version}.${ext}",
     "directories": {
       "output": "dist-final"
     },
