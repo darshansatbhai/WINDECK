@@ -38,6 +38,10 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
+    env:
+      # Base64 of upload-keystore.jks, supplied as a repo secret so CI signs
+      # releases with the same permanent key as local builds.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +60,26 @@ jobs:
       - name: Install Flutter Dependencies
         working-directory: ./android
         run: flutter pub get
+
+      - name: Restore release keystore
+        # Skipped when the secret is absent, so the build still works with the
+        # debug-key fallback instead of failing on an unconfigured repo.
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        working-directory: ./android/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/upload-keystore.jks
+          test -s app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=${KEYSTORE_PASSWORD}"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            echo "keyAlias=${KEY_ALIAS:-upload}"
+          } > key.properties
+          echo "Release keystore restored; APK is signed with the permanent key."
 
       - name: Build APK
         working-directory: ./android
