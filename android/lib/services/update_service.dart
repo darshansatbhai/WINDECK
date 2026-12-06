@@ -5,7 +5,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:flutter/material.dart';
 
 class UpdateService {
-  final String _repoOwner = 'Satbhai444';
+  final String _repoOwner = 'darshansatbhai';
   final String _repoName = 'WINDECK';
   final Dio _dio = Dio();
 
