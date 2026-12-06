@@ -12,7 +12,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'globals.dart';
 import 'services/update_service.dart';
 import 'services/dynamic_island_service.dart';
+import 'services/haptics.dart';
 import 'theme/windeck_theme.dart';
+import 'theme/theme_controller.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -22,6 +24,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => ConnectionProvider(navigatorKey)),
         ChangeNotifierProvider(create: (_) => PagesProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
       child: const WinDeckApp(),
     ),
@@ -35,7 +38,7 @@ class WinDeckApp extends StatefulWidget {
   State<WinDeckApp> createState() => _WinDeckAppState();
 }
 
-class _WinDeckAppState extends State<WinDeckApp> {
+class _WinDeckAppState extends State<WinDeckApp> with WidgetsBindingObserver {
   bool _permissionsGranted = false;
 
   bool _showIntro = true;
@@ -43,8 +46,20 @@ class _WinDeckAppState extends State<WinDeckApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeApp();
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Re-resolve the palette when the phone switches between light and dark
+  /// while Appearance is set to "System".
+  @override
+  void didChangePlatformBrightness() => setState(() {});
 
   Future<void> _initializeApp() async {
     final prefs = await SharedPreferences.getInstance();
@@ -88,20 +103,20 @@ class _WinDeckAppState extends State<WinDeckApp> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0B0C),
-          title: Text('Update Available: v${update['version']}', style: const TextStyle(color: Colors.white)),
+          backgroundColor: Wd.panel,
+          title: Text('Update Available: v${update['version']}', style: TextStyle(color: Wd.fg)),
           content: isDownloading
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Downloading update...', style: TextStyle(color: Colors.white70)),
+                    Text('Downloading update...', style: TextStyle(color: Wd.fgA(0.70))),
                     const SizedBox(height: 16),
-                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0A84FF)),
+                    LinearProgressIndicator(value: progress, backgroundColor: Wd.fgA(0.12), color: Wd.accent),
                   ],
                 )
-              : Text('A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}', style: const TextStyle(color: Colors.white70)),
+              : Text('A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}', style: TextStyle(color: Wd.fgA(0.70))),
           actions: [
-            if (!isDownloading) TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later', style: TextStyle(color: Colors.white54))),
+            if (!isDownloading) TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Later', style: TextStyle(color: Wd.fgA(0.54)))),
             if (!isDownloading) ElevatedButton(
               onPressed: () async {
                 setDialogState(() => isDownloading = true);
@@ -114,8 +129,8 @@ class _WinDeckAppState extends State<WinDeckApp> {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed.')));
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
-              child: const Text('Update', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(backgroundColor: Wd.accent),
+              child: Text('Update', style: TextStyle(color: Wd.fg)),
             ),
           ],
         ),
@@ -134,7 +149,7 @@ class _WinDeckAppState extends State<WinDeckApp> {
       context: ctx,
       barrierDismissible: false,
       builder: (dialogCtx) => Dialog(
-        backgroundColor: const Color(0xFF0B0B0C),
+        backgroundColor: Wd.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -145,20 +160,20 @@ class _WinDeckAppState extends State<WinDeckApp> {
                 width: 72, height: 72,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [const Color(0xFF0A84FF).withValues(alpha: 0.2), const Color(0xFF0A84FF).withValues(alpha: 0.05)],
+                    colors: [Wd.accent.withValues(alpha: 0.2), Wd.accent.withValues(alpha: 0.05)],
                     begin: Alignment.topLeft, end: Alignment.bottomRight,
                   ),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: Wd.accent.withValues(alpha: 0.3)),
                 ),
-                child: const Icon(Icons.notifications_active_rounded, color: Color(0xFF0A84FF), size: 34),
+                child: Icon(Icons.notifications_active_rounded, color: Wd.accent, size: 34),
               ),
               const SizedBox(height: 20),
-              const Text('Stay Connected', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+              Text('Stay Connected', style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, fontSize: 20)),
               const SizedBox(height: 10),
               Text(
                 'WinDeck uses notifications to alert you when your phone pairs, disconnects, or receives a file.',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 13.5, height: 1.6),
+                style: TextStyle(color: Wd.fgA(0.55), fontSize: 13.5, height: 1.6),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 28),
@@ -170,18 +185,18 @@ class _WinDeckAppState extends State<WinDeckApp> {
                     await Permission.notification.request();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0A84FF),
+                    backgroundColor: Wd.accent,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
-                  child: const Text('Enable Notifications', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                  child: Text('Enable Notifications', style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx),
-                child: Text('Maybe Later', style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13)),
+                child: Text('Maybe Later', style: TextStyle(color: Wd.fgA(0.35), fontSize: 13)),
               ),
             ],
           ),
@@ -192,19 +207,30 @@ class _WinDeckAppState extends State<WinDeckApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeController>();
+    final platformBrightness =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    final brightness = themeMode.resolve(platformBrightness);
+
+    // Publish the palette before anything below builds its colours. Each screen
+    // also watches [ThemeController], so a switch repaints every open route.
+    Wd.apply(brightness);
+
     return MaterialApp(
       navigatorKey: navigatorKey,
       title: 'WinDeck',
-      theme: Wd.theme,
+      theme: Wd.themeFor(brightness),
+      debugShowCheckedModeBanner: false,
       // The dynamic-island watcher sits above the navigator so it can observe the
       // app lifecycle without touching any screen.
       initialRoute: '/',
-      builder: (context, child) =>
-          _IslandWatcher(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => _TapHaptics(
+        child: _IslandWatcher(child: child ?? const SizedBox.shrink()),
+      ),
       routes: {
         '/': (context) => !_permissionsGranted
-            ? const Scaffold(
-                backgroundColor: Wd.black,
+            ? Scaffold(
+                backgroundColor: Wd.bg,
                 body: Center(
                   child: CircularProgressIndicator(color: Wd.accent),
                 ),
@@ -215,6 +241,61 @@ class _WinDeckAppState extends State<WinDeckApp> {
         '/home': (context) => const HomeScreen(),
         '/settings': (context) => const SettingsScreen(),
       },
+    );
+  }
+}
+
+/// Fires one strong haptic pulse for any tap anywhere in the app - tiles,
+/// buttons, dock items, dialogs, list rows and app launches - without having to
+/// touch each widget. Drags, scrolls and long presses are ignored so scrolling
+/// stays silent.
+class _TapHaptics extends StatefulWidget {
+  const _TapHaptics({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TapHaptics> createState() => _TapHapticsState();
+}
+
+class _TapHapticsState extends State<_TapHaptics> {
+  static const double _maxTapTravel = 16;
+  static const int _maxTapMs = 600;
+
+  Offset? _downAt;
+  DateTime? _downAtTime;
+
+  void _reset() {
+    _downAt = null;
+    _downAtTime = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = context.select<ConnectionProvider, bool>(
+      (conn) => conn.hapticsEnabled,
+    );
+
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) {
+        _downAt = event.position;
+        _downAtTime = DateTime.now();
+      },
+      onPointerUp: (event) {
+        final start = _downAt;
+        final startedAt = _downAtTime;
+        _reset();
+
+        if (!enabled || start == null || startedAt == null) return;
+        if ((event.position - start).distance > _maxTapTravel) return;
+        if (DateTime.now().difference(startedAt).inMilliseconds > _maxTapMs) {
+          return;
+        }
+        Haptics.tap();
+      },
+      onPointerCancel: (_) => _reset(),
+      child: widget.child,
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../providers/connection_provider.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 class AirMouseScreen extends StatefulWidget {
   const AirMouseScreen({super.key});
@@ -50,7 +52,7 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
     return Tooltip(
       message: tooltip,
       child: IconButton(
-        icon: Icon(icon, color: Colors.white),
+        icon: Icon(icon, color: Wd.fg),
         iconSize: 28,
         onPressed: () {
           context.read<ConnectionProvider>().emitRaw('presentation-control', action);
@@ -61,13 +63,15 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Wd.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B0B0C),
-        title: const Text('Air Mouse & Presenter', style: TextStyle(color: Colors.white, fontSize: 18)),
+        backgroundColor: Wd.panel,
+        title: Text('Air Mouse & Presenter', style: TextStyle(color: Wd.fg, fontSize: 18)),
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.white),
+          icon: Icon(LucideIcons.arrowLeft, color: Wd.fg),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -77,8 +81,8 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF0B0B0C),
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+              color: Wd.panel,
+              border: Border(bottom: BorderSide(color: Wd.fgA(0.1))),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -107,11 +111,11 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(LucideIcons.mousePointer2, size: 48, color: Colors.white.withValues(alpha: 0.1)),
+                            Icon(LucideIcons.mousePointer2, size: 48, color: Wd.fgA(0.1)),
                             const SizedBox(height: 16),
                             Text('Drag to move\nTap to left click\nLong press to right click', 
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 12)
+                              style: TextStyle(color: Wd.fgA(0.2), fontSize: 12)
                             )
                           ],
                         ),
@@ -125,17 +129,17 @@ class _AirMouseScreenState extends State<AirMouseScreen> {
                   child: Container(
                     width: 70,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
-                      border: Border(left: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+                      color: Wd.fgA(0.05),
+                      border: Border(left: BorderSide(color: Wd.fgA(0.1))),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(LucideIcons.chevronUp, color: Colors.white.withValues(alpha: 0.3)),
+                        Icon(LucideIcons.chevronUp, color: Wd.fgA(0.3)),
                         const SizedBox(height: 20),
-                        const Text('SCROLL', style: TextStyle(color: Colors.white30, fontSize: 10, letterSpacing: 2)),
+                        Text('SCROLL', style: TextStyle(color: Wd.fgA(0.30), fontSize: 10, letterSpacing: 2)),
                         const SizedBox(height: 20),
-                        Icon(LucideIcons.chevronDown, color: Colors.white.withValues(alpha: 0.3)),
+                        Icon(LucideIcons.chevronDown, color: Wd.fgA(0.3)),
                       ],
                     ),
                   ),

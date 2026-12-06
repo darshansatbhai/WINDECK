@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/connection_provider.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 class MediaHubScreen extends StatelessWidget {
   const MediaHubScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     final conn = context.watch<ConnectionProvider>();
     final media = conn.mediaData;
     final hasMedia = media['title'] != null && media['title'] != 'Unknown Title';
@@ -17,16 +21,16 @@ class MediaHubScreen extends StatelessWidget {
         : media['artist'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
+      backgroundColor: Wd.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white70, size: 20),
+          icon: Icon(Icons.arrow_back_ios_rounded, color: Wd.fgA(0.70), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Media Hub', style: TextStyle(
-          color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold,
+        title: Text('Media Hub', style: TextStyle(
+          color: Wd.fg, fontSize: 18, fontWeight: FontWeight.bold,
         )),
         centerTitle: true,
       ),
@@ -43,15 +47,15 @@ class MediaHubScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(40),
                 gradient: LinearGradient(
                   colors: hasMedia 
-                    ? [const Color(0xFF0A84FF).withValues(alpha: 0.3), const Color(0xFF4DA3FF).withValues(alpha: 0.2)]
-                    : [Colors.white.withValues(alpha: 0.05), Colors.white.withValues(alpha: 0.02)],
+                    ? [Wd.accent.withValues(alpha: 0.3), Wd.accentSoft.withValues(alpha: 0.2)]
+                    : [Wd.fgA(0.05), Wd.fgA(0.02)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: Wd.fgA(0.08)),
                 boxShadow: hasMedia ? [
                   BoxShadow(
-                    color: const Color(0xFF0A84FF).withValues(alpha: 0.15),
+                    color: Wd.accent.withValues(alpha: 0.15),
                     blurRadius: 40, spreadRadius: 5,
                   ),
                 ] : [],
@@ -60,7 +64,7 @@ class MediaHubScreen extends StatelessWidget {
                 child: Icon(
                   hasMedia ? Icons.music_note_rounded : Icons.music_off_rounded,
                   size: 80,
-                  color: hasMedia ? const Color(0xFF0A84FF) : Colors.white.withValues(alpha: 0.15),
+                  color: hasMedia ? Wd.accent : Wd.fgA(0.15),
                 ),
               ),
             ),
@@ -70,8 +74,8 @@ class MediaHubScreen extends StatelessWidget {
             // Song Info
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white,
+              style: TextStyle(
+                fontSize: 22, fontWeight: FontWeight.bold, color: Wd.fg,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,
@@ -81,7 +85,7 @@ class MediaHubScreen extends StatelessWidget {
             Text(
               artist,
               style: TextStyle(
-                fontSize: 14, color: Colors.white.withValues(alpha: 0.4), fontWeight: FontWeight.w500,
+                fontSize: 14, color: Wd.fgA(0.4), fontWeight: FontWeight.w500,
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -99,8 +103,8 @@ class MediaHubScreen extends StatelessWidget {
                   icon: Icons.skip_previous_rounded,
                   size: 52,
                   iconSize: 28,
-                  color: Colors.white.withValues(alpha: 0.08),
-                  iconColor: Colors.white70,
+                  color: Wd.fgA(0.08),
+                  iconColor: Wd.fgA(0.70),
                   onTap: () {
                     HapticFeedback.mediumImpact();
                     conn.executeAction('system', 'media-prev');
@@ -112,8 +116,8 @@ class MediaHubScreen extends StatelessWidget {
                   icon: Icons.play_arrow_rounded,
                   size: 72,
                   iconSize: 40,
-                  color: const Color(0xFF0A84FF),
-                  iconColor: Colors.white,
+                  color: Wd.accent,
+                  iconColor: Wd.onAccent,
                   onTap: () {
                     HapticFeedback.mediumImpact();
                     conn.executeAction('system', 'media-play-pause');
@@ -125,8 +129,8 @@ class MediaHubScreen extends StatelessWidget {
                   icon: Icons.skip_next_rounded,
                   size: 52,
                   iconSize: 28,
-                  color: Colors.white.withValues(alpha: 0.08),
-                  iconColor: Colors.white70,
+                  color: Wd.fgA(0.08),
+                  iconColor: Wd.fgA(0.70),
                   onTap: () {
                     HapticFeedback.mediumImpact();
                     conn.executeAction('system', 'media-next');
@@ -150,9 +154,9 @@ class MediaHubScreen extends StatelessWidget {
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: Wd.fgA(0.03),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                  border: Border.all(color: Wd.fgA(0.06)),
                 ),
                 child: Row(
                   children: [
@@ -161,7 +165,7 @@ class MediaHubScreen extends StatelessWidget {
                         HapticFeedback.lightImpact();
                         conn.executeAction('system', 'volume-down');
                       },
-                      child: Icon(Icons.volume_down_rounded, color: Colors.white.withValues(alpha: 0.5), size: 20),
+                      child: Icon(Icons.volume_down_rounded, color: Wd.fgA(0.5), size: 20),
                     ),
                     const SizedBox(width: 16),
                     // The Lines
@@ -175,7 +179,7 @@ class MediaHubScreen extends StatelessWidget {
                             width: 2,
                             height: height,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: index < 12 ? 0.4 : 0.1),
+                              color: Wd.fgA(index < 12 ? 0.4 : 0.1),
                               borderRadius: BorderRadius.circular(2),
                             ),
                           );
@@ -188,7 +192,7 @@ class MediaHubScreen extends StatelessWidget {
                         HapticFeedback.lightImpact();
                         conn.executeAction('system', 'volume-up');
                       },
-                      child: Icon(Icons.volume_up_rounded, color: Colors.white.withValues(alpha: 0.5), size: 20),
+                      child: Icon(Icons.volume_up_rounded, color: Wd.fgA(0.5), size: 20),
                     ),
                   ],
                 ),
@@ -229,9 +233,9 @@ class _ControlButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(size / 3),
-          boxShadow: color == const Color(0xFF0A84FF) ? [
+          boxShadow: color == Wd.accent ? [
             BoxShadow(
-              color: const Color(0xFF0A84FF).withValues(alpha: 0.3),
+              color: Wd.accent.withValues(alpha: 0.3),
               blurRadius: 20, spreadRadius: 2,
             ),
           ] : [],

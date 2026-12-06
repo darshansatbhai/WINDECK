@@ -1,6 +1,9 @@
 ﻿import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({Key? key}) : super(key: key);
@@ -15,26 +18,28 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Wd.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Scan QR to Pair', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text('Scan QR to Pair', style: TextStyle(color: Wd.fg)),
+        iconTheme: IconThemeData(color: Wd.fg),
         actions: [
           IconButton(
-            color: Colors.white,
+            color: Wd.fg,
             icon: ValueListenableBuilder<MobileScannerState>(
               valueListenable: cameraController,
               builder: (context, state, child) {
                 switch (state.torchState) {
                   case TorchState.off:
-                    return const Icon(Icons.flash_off, color: Colors.grey);
+                    return Icon(Icons.flash_off, color: Wd.grey);
                   case TorchState.on:
-                    return const Icon(Icons.flash_on, color: Colors.yellow);
+                    return Icon(Icons.flash_on, color: Wd.yellow);
                   default:
-                    return const Icon(Icons.flash_off, color: Colors.grey);
+                    return Icon(Icons.flash_off, color: Wd.grey);
                 }
               },
             ),
@@ -42,7 +47,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             onPressed: () => cameraController.toggleTorch(),
           ),
           IconButton(
-            color: Colors.white,
+            color: Wd.fg,
             icon: ValueListenableBuilder<MobileScannerState>(
               valueListenable: cameraController,
               builder: (context, state, child) {
@@ -91,7 +96,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               width: 250,
               height: 250,
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFF0A84FF), width: 3),
+                border: Border.all(color: Wd.accent, width: 3),
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
@@ -104,12 +109,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.7),
+                  color: Wd.bg.withOpacity(0.7),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
+                child: Text(
                   'Point your camera at the PC screen',
-                  style: TextStyle(color: Colors.white, fontSize: 16),
+                  style: TextStyle(color: Wd.fg, fontSize: 16),
                 ),
               ),
             ),

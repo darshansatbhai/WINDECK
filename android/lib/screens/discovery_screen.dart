@@ -9,6 +9,8 @@ import 'qr_scanner_screen.dart';
 import '../services/discovery_service.dart';
 import '../globals.dart';
 import 'settings_screen.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 
 class DiscoveryScreen extends StatefulWidget {
@@ -23,6 +25,8 @@ class RadarAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     return SizedBox(
       width: 200,
       height: 200,
@@ -85,14 +89,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Step 1: Open PC App",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24),
+                    style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, fontSize: 24),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     "Before continuing, make sure you have opened the WinDeck Server app on your Windows PC.\n\nCRITICAL: Both your PC and phone MUST be on the exact same Wi-Fi network. (Or connect your PC to your phone's Wi-Fi hotspot!).",
-                    style: TextStyle(color: Colors.white, fontSize: 16, height: 1.5),
+                    style: TextStyle(color: Wd.fg, fontSize: 16, height: 1.5),
                   ),
                 ],
               );
@@ -115,14 +119,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Step 2: Connect via OTP",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24),
+                    style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, fontSize: 24),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     "Click 'Create Room' on your PC.\nOnce your PC appears in this list below, tap it and enter the 6-digit OTP shown on your computer screen to pair securely.",
-                    style: TextStyle(color: Colors.white, fontSize: 16, height: 1.5),
+                    style: TextStyle(color: Wd.fg, fontSize: 16, height: 1.5),
                   ),
                 ],
               );
@@ -134,7 +138,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
     _tutorialCoachMark = TutorialCoachMark(
       targets: targets,
-      colorShadow: const Color(0xFF0A84FF),
+      colorShadow: Wd.accent,
       textSkip: "SKIP",
       paddingFocus: 10,
       opacityShadow: 0.85,
@@ -184,22 +188,22 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
-        title: const Text('Enter IP Manually', style: TextStyle(color: Colors.white)),
+        backgroundColor: Wd.panel,
+        title: Text('Enter IP Manually', style: TextStyle(color: Wd.fg)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Enter the IP address of your PC.', style: TextStyle(color: Colors.white70, fontSize: 13)),
+            Text('Enter the IP address of your PC.', style: TextStyle(color: Wd.fgA(0.70), fontSize: 13)),
             const SizedBox(height: 16),
             TextField(
               controller: ipController,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1),
+              style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, letterSpacing: 1),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 hintText: 'e.g. 192.168.1.100',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                hintStyle: TextStyle(color: Wd.fgA(0.2)),
                 filled: true,
-                fillColor: Colors.black38,
+                fillColor: Wd.fgA(0.05),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -208,7 +212,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: Wd.fgA(0.54))),
           ),
           ElevatedButton(
             onPressed: () {
@@ -220,8 +224,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid IP Address.')));
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
-            child: const Text('Connect', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: Wd.accent),
+            child: Text('Connect', style: TextStyle(color: Wd.fg)),
           ),
         ],
       ),
@@ -254,14 +258,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   top: 24,
                   bottom: MediaQuery.of(context).viewInsets.bottom + 24,
                 ),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0B0B0C),
+                decoration: BoxDecoration(
+                  color: Wd.panel,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(32),
                     topRight: Radius.circular(32),
                   ),
                   border: Border(
-                    top: BorderSide(color: Colors.white10, width: 1),
+                    top: BorderSide(color: Wd.fgA(0.10), width: 1),
                   ),
                 ),
                 child: Column(
@@ -273,7 +277,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         width: 48,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: Wd.fgA(0.24),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
@@ -281,19 +285,19 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Connect to ${server['name']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Wd.fg,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Enter the 6-digit pairing code shown on your PC screen.',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white54,
+                        color: Wd.fgA(0.54),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -340,42 +344,42 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                             final char = index < pinText.length ? pinText[index] : '';
                             final isCurrent = index == pinText.length && pinFocusNode.hasFocus;
 
-                            Color boxBgColor = Colors.black38;
-                            Color borderColor = Colors.white10;
+                            Color boxBgColor = Wd.fgA(0.05);
+                            Color borderColor = Wd.fgA(0.10);
                             List<BoxShadow> glow = [];
 
                             if (isSuccess) {
-                              boxBgColor = Colors.greenAccent.withValues(alpha: 0.15);
-                              borderColor = Colors.greenAccent;
+                              boxBgColor = Wd.green.withValues(alpha: 0.15);
+                              borderColor = Wd.green;
                               glow = [
                                 BoxShadow(
-                                  color: Colors.greenAccent.withValues(alpha: 0.6),
+                                  color: Wd.green.withValues(alpha: 0.6),
                                   blurRadius: 12,
                                   spreadRadius: 1,
                                 )
                               ];
                             } else if (isError) {
-                              boxBgColor = Colors.redAccent.withValues(alpha: 0.15);
-                              borderColor = Colors.redAccent;
+                              boxBgColor = Wd.red.withValues(alpha: 0.15);
+                              borderColor = Wd.red;
                               glow = [
                                 BoxShadow(
-                                  color: Colors.redAccent.withValues(alpha: 0.6),
+                                  color: Wd.red.withValues(alpha: 0.6),
                                   blurRadius: 12,
                                   spreadRadius: 1,
                                 )
                               ];
                             } else if (isCurrent) {
-                              boxBgColor = const Color(0xFF0A84FF).withValues(alpha: 0.15);
-                              borderColor = const Color(0xFF0A84FF);
+                              boxBgColor = Wd.accent.withValues(alpha: 0.15);
+                              borderColor = Wd.accent;
                               glow = [
                                 BoxShadow(
-                                  color: const Color(0xFF0A84FF).withValues(alpha: 0.5),
+                                  color: Wd.accent.withValues(alpha: 0.5),
                                   blurRadius: 10,
                                   spreadRadius: 1,
                                 )
                               ];
                             } else if (char.isNotEmpty) {
-                              borderColor = Colors.white38;
+                              borderColor = Wd.fgA(0.38);
                             }
 
                             return AnimatedContainer(
@@ -395,10 +399,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
                                     color: isSuccess
-                                        ? Colors.greenAccent
+                                        ? Wd.green
                                         : isError
-                                            ? Colors.redAccent
-                                            : Colors.white,
+                                            ? Wd.red
+                                            : Wd.fg,
                                     fontFamily: 'monospace',
                                   ),
                                 ),
@@ -413,13 +417,13 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                       const SizedBox(height: 16),
                       Text(
                         _errorMessage!,
-                        style: const TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Wd.red, fontSize: 13, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Make sure both PC & Phone app versions match.',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+                        style: TextStyle(color: Wd.fgA(0.4), fontSize: 11),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -439,10 +443,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                 });
                               }),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isSuccess ? Colors.greenAccent : const Color(0xFF0A84FF),
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.white10,
-                        disabledForegroundColor: Colors.white30,
+                        backgroundColor: isSuccess ? Wd.green : Wd.accent,
+                        foregroundColor: Wd.fg,
+                        disabledBackgroundColor: Wd.fgA(0.10),
+                        disabledForegroundColor: Wd.fgA(0.30),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -450,12 +454,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         elevation: 0,
                       ),
                       child: _isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: Wd.fg,
                               ),
                             )
                           : Text(
@@ -522,7 +526,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: const Color(0xFF000000).withValues(alpha: 0.95),
+      barrierColor: Wd.bg.withValues(alpha: 0.95),
       builder: (ctx) {
         // Auto-navigate after animation plays
         Future.delayed(const Duration(milliseconds: 2500), () {
@@ -543,12 +547,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 repeat: false,
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Connected!',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Wd.fg,
                   decoration: TextDecoration.none,
                 ),
               ),
@@ -557,7 +561,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 'Your PC is now linked',
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: Wd.fgA(0.5),
                   fontWeight: FontWeight.w500,
                   decoration: TextDecoration.none,
                 ),
@@ -575,7 +579,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Center(child: CircularProgressIndicator(color: Color(0xFF0A84FF))),
+      builder: (ctx) => Center(child: CircularProgressIndicator(color: Wd.accent)),
     );
 
     final conn = context.read<ConnectionProvider>();
@@ -607,17 +611,17 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
-        title: const Text('Exit WinDeck?', style: TextStyle(color: Colors.white)),
-        content: const Text('Are you sure you want to exit the application?', style: TextStyle(color: Colors.white70)),
+        backgroundColor: Wd.panel,
+        title: Text('Exit WinDeck?', style: TextStyle(color: Wd.fg)),
+        content: Text('Are you sure you want to exit the application?', style: TextStyle(color: Wd.fgA(0.70))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No', style: TextStyle(color: const Color(0xFF0A84FF))),
+            child: Text('No', style: TextStyle(color: Wd.accent)),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Yes', style: TextStyle(color: Colors.redAccent)),
+            child: Text('Yes', style: TextStyle(color: Wd.red)),
           ),
         ],
       ),
@@ -628,36 +632,36 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
+        backgroundColor: Wd.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('How to Connect', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text('How to Connect', style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('1. Ensure your Phone and PC are on the same Wi-Fi network.', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            Text('1. Ensure your Phone and PC are on the same Wi-Fi network.', style: TextStyle(color: Wd.fgA(0.70), fontSize: 14)),
             const SizedBox(height: 12),
-            const Text('2. Open the WinDeck app on your PC.', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            Text('2. Open the WinDeck app on your PC.', style: TextStyle(color: Wd.fgA(0.70), fontSize: 14)),
             const SizedBox(height: 12),
-            const Text('3. Tap your PC name here to connect.', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            Text('3. Tap your PC name here to connect.', style: TextStyle(color: Wd.fgA(0.70), fontSize: 14)),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
+                color: Wd.accent.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.2)),
+                border: Border.all(color: Wd.accent.withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Don\'t have the PC app yet?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Don\'t have the PC app yet?', style: TextStyle(color: Wd.fg, fontWeight: FontWeight.bold, fontSize: 14)),
                   const SizedBox(height: 4),
-                  const Text('Download it from our official website:', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  Text('Download it from our official website:', style: TextStyle(color: Wd.fgA(0.70), fontSize: 12)),
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () {},
-                    child: const Text('https://www.daarshannexaa.in', style: TextStyle(color: Color(0xFF0A84FF), fontSize: 13, decoration: TextDecoration.underline)),
+                    child: Text('https://www.daarshannexaa.in', style: TextStyle(color: Wd.accent, fontSize: 13, decoration: TextDecoration.underline)),
                   ),
                 ],
               ),
@@ -667,7 +671,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Got it', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
+            child: Text('Got it', style: TextStyle(color: Wd.accent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -679,7 +683,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
-        backgroundColor: const Color(0xFF000000),
+        backgroundColor: Wd.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -690,11 +694,11 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.info_outline_rounded, color: Colors.white54),
+                      icon: Icon(Icons.info_outline_rounded, color: Wd.fgA(0.54)),
                       onPressed: _showInfoDialog,
                     ),
                     IconButton(
-                      icon: const Icon(Icons.settings_rounded, color: Colors.white54),
+                      icon: Icon(Icons.settings_rounded, color: Wd.fgA(0.54)),
                       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
                     ),
                   ],
@@ -705,12 +709,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'win',
                         style: TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: Wd.fg,
                           letterSpacing: -1,
                         ),
                       ),
@@ -719,27 +723,27 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         style: TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0A84FF),
+                          color: Wd.accent,
                           height: 0.8,
                           letterSpacing: -1,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Make sure your PC app is open and connected to the same Wi-Fi network.',
-                        style: TextStyle(fontSize: 14, color: Colors.white54, height: 1.4),
+                        style: TextStyle(fontSize: 14, color: Wd.fgA(0.54), height: 1.4),
                       ),
                     ],
                   ),
                 ),
                 
                 const SizedBox(height: 48),
-                const Text(
+                Text(
                   'DISCOVERED COMPUTERS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white30,
+                    color: Wd.fgA(0.30),
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -756,7 +760,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                 const SizedBox(height: 20),
                                 Text(
                                   'Searching for your PC...',
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 15, fontWeight: FontWeight.w500),
+                                  style: TextStyle(color: Wd.fgA(0.4), fontSize: 15, fontWeight: FontWeight.w500),
                                 ),
                                 const SizedBox(height: 24),
                                 AnimatedOpacity(
@@ -769,9 +773,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                         icon: const Icon(Icons.edit_rounded, size: 18),
                                         label: const Text('Can\'t find your PC? Enter IP manually'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: const Color(0xFF0A84FF),
+                                          foregroundColor: Wd.accent,
                                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                          backgroundColor: const Color(0xFF0A84FF).withValues(alpha: 0.1),
+                                          backgroundColor: Wd.accent.withValues(alpha: 0.1),
                                         ),
                                       ),
                                     ],
@@ -790,8 +794,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                               color: Colors.transparent,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.02),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                                  color: Wd.fgA(0.02),
+                                  border: Border.all(color: Wd.fgA(0.05)),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: ListTile(
@@ -800,20 +804,20 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                     width: 48,
                                     height: 48,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
+                                      color: Wd.accent.withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: const Icon(Icons.desktop_windows_rounded, color: Color(0xFF0A84FF)),
+                                    child: Icon(Icons.desktop_windows_rounded, color: Wd.accent),
                                   ),
                                   title: Text(
                                     server['name'] ?? 'Windows PC',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Wd.fg),
                                   ),
                                   subtitle: Text(
                                     'Tap to connect',
-                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
+                                    style: TextStyle(color: Wd.fgA(0.4), fontSize: 12),
                                   ),
-                                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.white30),
+                                  trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Wd.fgA(0.30)),
                                   onTap: () => _showPairingDialog(server),
                                 ),
                               ),
@@ -836,11 +840,11 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         );
                       }
                     },
-                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 18, color: Colors.white),
+                    icon: Icon(Icons.qr_code_scanner_rounded, size: 18, color: Wd.accent),
                     label: const Text('Scan QR instead', style: TextStyle(fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0A84FF).withOpacity(0.2),
-                      foregroundColor: const Color(0xFF0A84FF),
+                      backgroundColor: Wd.accent.withOpacity(0.2),
+                      foregroundColor: Wd.accent,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -848,7 +852,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Center(child: Text('v${Globals.appVersion}', style: const TextStyle(color: Colors.white30, fontSize: 10, letterSpacing: 1))),
+                Center(child: Text('v${Globals.appVersion}', style: TextStyle(color: Wd.fgA(0.30), fontSize: 10, letterSpacing: 1))),
               ],
             ),
           ),

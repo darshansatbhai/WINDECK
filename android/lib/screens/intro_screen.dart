@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'discovery_screen.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
@@ -49,8 +52,10 @@ class _IntroScreenState extends State<IntroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
+      backgroundColor: Wd.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -73,20 +78,20 @@ class _IntroScreenState extends State<IntroScreen> {
                           width: 100,
                           height: 100,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0A84FF).withValues(alpha: 0.1),
+                            color: Wd.accent.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             _slides[index]['icon'],
                             size: 48,
-                            color: const Color(0xFF0A84FF),
+                            color: Wd.accent,
                           ),
                         ),
                         const SizedBox(height: 40),
                         Text(
                           _slides[index]['title'],
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: Wd.fg,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -96,7 +101,7 @@ class _IntroScreenState extends State<IntroScreen> {
                         Text(
                           _slides[index]['desc'],
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: Wd.fgA(0.5),
                             fontSize: 16,
                             height: 1.5,
                           ),
@@ -123,8 +128,8 @@ class _IntroScreenState extends State<IntroScreen> {
                         width: _currentPage == index ? 24 : 8,
                         decoration: BoxDecoration(
                           color: _currentPage == index
-                              ? const Color(0xFF0A84FF)
-                              : Colors.white.withValues(alpha: 0.2),
+                              ? Wd.accent
+                              : Wd.fgA(0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -133,8 +138,8 @@ class _IntroScreenState extends State<IntroScreen> {
                   ElevatedButton(
                     onPressed: _onNext,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0A84FF),
-                      foregroundColor: Colors.white,
+                      backgroundColor: Wd.accent,
+                      foregroundColor: Wd.onAccent,
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

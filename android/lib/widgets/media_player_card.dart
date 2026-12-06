@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/connection_provider.dart';
+import '../theme/windeck_theme.dart';
 
 class MediaPlayerCard extends StatelessWidget {
   const MediaPlayerCard({super.key});
@@ -23,18 +24,18 @@ class MediaPlayerCard extends StatelessWidget {
     }
 
     Color getAppColor() {
-      if (sourceApp.contains('spotify')) return const Color(0xFF1DB954);
-      if (sourceApp.contains('youtube')) return Colors.red;
-      return Colors.white24;
+      if (sourceApp.contains('spotify')) return Wd.spotify;
+      if (sourceApp.contains('youtube')) return Wd.red;
+      return Wd.fgA(0.24);
     }
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Wd.fgA(0.1),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(color: Wd.fgA(0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,15 +44,15 @@ class MediaPlayerCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Media player',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Wd.fg,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Icon(Icons.cast_rounded, color: Colors.white.withValues(alpha: 0.8), size: 20),
+              Icon(Icons.cast_rounded, color: Wd.fgA(0.8), size: 20),
             ],
           ),
           const SizedBox(height: 20),
@@ -62,7 +63,7 @@ class MediaPlayerCard extends StatelessWidget {
               width: 160,
               height: 160,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Wd.fgA(0.05),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Stack(
@@ -71,7 +72,7 @@ class MediaPlayerCard extends StatelessWidget {
                     child: Icon(
                       Icons.music_note_rounded,
                       size: 64,
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: Wd.fgA(0.2),
                     ),
                   ),
                   if (sourceApp.isNotEmpty)
@@ -96,8 +97,8 @@ class MediaPlayerCard extends StatelessWidget {
           // Track Info
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: Wd.fg,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -109,7 +110,7 @@ class MediaPlayerCard extends StatelessWidget {
             Text(
               artist,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: Wd.fgA(0.6),
                 fontSize: 14,
               ),
               maxLines: 1,
@@ -121,16 +122,16 @@ class MediaPlayerCard extends StatelessWidget {
           // Progress Bar (Mock for now since no backend data)
           Row(
             children: [
-              Text('00:00', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
+              Text('00:00', style: TextStyle(color: Wd.fgA(0.5), fontSize: 12)),
               Expanded(
                 child: SliderTheme(
                   data: SliderThemeData(
                     trackHeight: 2,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
                     overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
-                    activeTrackColor: Colors.white.withValues(alpha: 0.8),
-                    inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
-                    thumbColor: Colors.white,
+                    activeTrackColor: Wd.fgA(0.8),
+                    inactiveTrackColor: Wd.fgA(0.2),
+                    thumbColor: Wd.fg,
                   ),
                   child: Slider(
                     value: 0.0,
@@ -138,7 +139,7 @@ class MediaPlayerCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text('04:00', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
+              Text('04:00', style: TextStyle(color: Wd.fgA(0.5), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 8),
@@ -149,19 +150,19 @@ class MediaPlayerCard extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.skip_previous_rounded),
-                color: Colors.white,
+                color: Wd.fg,
                 iconSize: 32,
                 onPressed: () => conn.executeAction('system', 'media-prev'),
               ),
               IconButton(
                 icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                color: Colors.white,
+                color: Wd.fg,
                 iconSize: 42,
                 onPressed: () => conn.executeAction('system', 'media-play-pause'),
               ),
               IconButton(
                 icon: const Icon(Icons.skip_next_rounded),
-                color: Colors.white,
+                color: Wd.fg,
                 iconSize: 32,
                 onPressed: () => conn.executeAction('system', 'media-next'),
               ),
@@ -171,16 +172,16 @@ class MediaPlayerCard extends StatelessWidget {
           // Volume Slider (Mocked for now)
           Row(
             children: [
-              Icon(Icons.volume_down_rounded, color: Colors.white.withValues(alpha: 0.5), size: 16),
+              Icon(Icons.volume_down_rounded, color: Wd.fgA(0.5), size: 16),
               Expanded(
                 child: SliderTheme(
                   data: SliderThemeData(
                     trackHeight: 4,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-                    activeTrackColor: Colors.white,
-                    inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
-                    thumbColor: Colors.white,
+                    activeTrackColor: Wd.fg,
+                    inactiveTrackColor: Wd.fgA(0.2),
+                    thumbColor: Wd.fg,
                   ),
                   child: Slider(
                     value: 0.5,
@@ -188,7 +189,7 @@ class MediaPlayerCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(Icons.volume_up_rounded, color: Colors.white.withValues(alpha: 0.5), size: 16),
+              Icon(Icons.volume_up_rounded, color: Wd.fgA(0.5), size: 16),
             ],
           ),
         ],

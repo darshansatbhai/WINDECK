@@ -8,6 +8,178 @@ import '../globals.dart';
 import '../providers/connection_provider.dart';
 import '../providers/pages_provider.dart';
 import '../services/update_service.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
+
+// ─── Shared chrome ────────────────────────────────────────────────────────────
+
+/// Grouped card used by every settings section: one glass surface, dividers
+/// between rows, no nested boxes. Reads correctly in both themes.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      rows.add(children[i]);
+      if (i != children.length - 1) {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(left: 64),
+          child: Divider(height: 1, thickness: 1, color: Wd.fgA(0.07)),
+        ));
+      }
+    }
+    return Container(
+      decoration: Wd.glass(radius: 20, bloom: 0.08),
+      child: Column(children: rows),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 22, 0, 8),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: Wd.accent,
+          letterSpacing: 1.4,
+        ),
+      ),
+    );
+  }
+}
+
+/// One tappable settings row.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.showChevron = true,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool showChevron;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: Wd.isLight ? 0.14 : 0.12),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: iconColor.withValues(alpha: Wd.isLight ? 0.22 : 0.10),
+                ),
+              ),
+              child: Icon(icon, color: iconColor, size: 18),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: Wd.fg,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: TextStyle(
+                        color: Wd.fgA(0.45),
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) trailing!,
+            if (trailing == null && showChevron)
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: Wd.fgA(0.28),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.connected});
+
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = connected ? Wd.green : Wd.fgA(0.4);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            connected ? 'Connected' : 'Offline',
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 // ─── Main Settings Screen ─────────────────────────────────────────────────────
 class SettingsScreen extends StatefulWidget {
@@ -41,7 +213,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (update != null && mounted) {
       _showUpdateDialog(update);
     } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('You are on the latest version!')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You are on the latest version!')),
+      );
     }
   }
 
@@ -54,89 +228,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0B0C),
-          title: Text('Update Available: v${update['version']}', style: const TextStyle(color: Colors.white)),
+          backgroundColor: Wd.surface,
+          title: Text(
+            'Update Available: v${update['version']}',
+            style: TextStyle(color: Wd.fg, fontSize: 18, fontWeight: FontWeight.w700),
+          ),
           content: isDownloading
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Downloading update...', style: TextStyle(color: Colors.white70)),
+                    Text('Downloading update...',
+                        style: TextStyle(color: Wd.fgA(0.7))),
                     const SizedBox(height: 16),
-                    LinearProgressIndicator(value: progress, backgroundColor: Colors.white12, color: const Color(0xFF0A84FF)),
+                    LinearProgressIndicator(
+                      value: progress,
+                      backgroundColor: Wd.fgA(0.12),
+                      color: Wd.accent,
+                    ),
                   ],
                 )
-              : Text('A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}', style: const TextStyle(color: Colors.white70)),
+              : Text(
+                  'A new version is available. Would you like to update now?\n\nChangelog:\n${update['changelog']}',
+                  style: TextStyle(color: Wd.fgA(0.7), height: 1.5),
+                ),
           actions: [
-            if (!isDownloading) TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later', style: TextStyle(color: Colors.white54))),
-            if (!isDownloading) ElevatedButton(
-              onPressed: () async {
-                setDialogState(() => isDownloading = true);
-                try {
-                  await UpdateService().downloadAndInstallUpdate(update['downloadUrl'], (p) {
-                    setDialogState(() => progress = p);
-                  });
-                } catch (e) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Update failed.')));
-                }
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
-              child: const Text('Update', style: TextStyle(color: Colors.white)),
-            ),
+            if (!isDownloading)
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('Later', style: TextStyle(color: Wd.fgA(0.54))),
+              ),
+            if (!isDownloading)
+              ElevatedButton(
+                onPressed: () async {
+                  setDialogState(() => isDownloading = true);
+                  try {
+                    await UpdateService().downloadAndInstallUpdate(
+                        update['downloadUrl'], (p) {
+                      setDialogState(() => progress = p);
+                    });
+                  } catch (e) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Update failed.')),
+                    );
+                  }
+                },
+                child: const Text('Update'),
+              ),
           ],
         ),
       ),
     );
   }
-
-  Widget _settingsTile({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    String? subtitle,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: iconColor, size: 18),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)),
-                  if (subtitle != null)
-                    Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
-                ],
-              ),
-            ),
-            Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.white.withValues(alpha: 0.25)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 16, 0, 8),
-    child: Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -144,89 +287,235 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final pages = context.watch<PagesProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text('Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: Wd.bg,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
           children: [
-            // Device name card
+            // Header
+            Row(
+              children: [
+                _CircleIconButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  onTap: () => Navigator.pop(context),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  'Settings',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: Wd.fg,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+
+            // Device card
             Container(
               padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 8, top: 8),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF0A84FF).withValues(alpha: 0.15), Colors.transparent],
-                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Wd.accent.withValues(alpha: Wd.isLight ? 0.12 : 0.20),
+                    Wd.accentSoft.withValues(alpha: Wd.isLight ? 0.03 : 0.05),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.2)),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: Wd.accent.withValues(alpha: Wd.isLight ? 0.25 : 0.22),
+                ),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 44, height: 44,
-                    decoration: BoxDecoration(color: const Color(0xFF0A84FF).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.phone_android_rounded, color: Color(0xFF0A84FF), size: 22),
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Wd.accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Wd.accent.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Icon(Icons.phone_android_rounded,
+                        color: Wd.accent, size: 24),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(conn.deviceName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                        Text('v${Globals.appVersion} · ${conn.isConnected ? "Connected" : "Not Connected"}',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                conn.deviceName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Wd.fg,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _StatusPill(connected: conn.isConnected),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'WinDeck v${_version.isEmpty ? Globals.appVersion : _version}'
+                          '${conn.serverIp.isEmpty ? '' : ' · ${conn.serverIp}'}',
+                          style: TextStyle(
+                            color: Wd.fgA(0.45),
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.edit_rounded, color: Colors.white38, size: 18),
+                    icon: Icon(Icons.edit_rounded, color: Wd.fgA(0.4), size: 18),
                     onPressed: () => _editDeviceName(context, conn),
                   ),
                 ],
               ),
             ),
 
-            if (conn.isConnected) ...[
-              _sectionLabel('PREFERENCES'),
-              _settingsTile(icon: Icons.tune_rounded, iconColor: Colors.orangeAccent, title: 'Preferences', subtitle: 'Haptics, sound, clipboard, auto-switch', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPreferencesScreen()))),
+            const _SectionLabel('Appearance'),
+            const _AppearanceCard(),
 
-              _sectionLabel('PAGES'),
-              _settingsTile(icon: Icons.layers_rounded, iconColor: const Color(0xFF4DA3FF), title: 'Manage Pages', subtitle: 'Rename, delete, or rearrange your deck pages', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsPagesScreen(pages: pages)))),
+            if (conn.isConnected) ...[
+              const _SectionLabel('Controls'),
+              _Group(children: [
+                _Row(
+                  icon: Icons.tune_rounded,
+                  iconColor: Wd.orange,
+                  title: 'Preferences',
+                  subtitle: 'Haptics, sound, clipboard, auto-switch',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const SettingsPreferencesScreen()),
+                  ),
+                ),
+                _Row(
+                  icon: Icons.layers_rounded,
+                  iconColor: Wd.blue,
+                  title: 'Manage Pages',
+                  subtitle: 'Rename, delete or rearrange deck pages',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => SettingsPagesScreen(pages: pages)),
+                  ),
+                ),
+              ]),
             ],
 
-            _sectionLabel('PRIVACY & INFO'),
-            _settingsTile(icon: Icons.shield_rounded, iconColor: Colors.greenAccent, title: 'Data & Privacy', subtitle: '100% local — no data leaves your network', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsDataPrivacyScreen()))),
-            _settingsTile(icon: Icons.notifications_rounded, iconColor: const Color(0xFF0A84FF), title: 'Notifications', subtitle: 'Connection and file alerts', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsNotificationsScreen()))),
+            const _SectionLabel('Privacy & info'),
+            _Group(children: [
+              _Row(
+                icon: Icons.shield_rounded,
+                iconColor: Wd.green,
+                title: 'Data & Privacy',
+                subtitle: '100% local — nothing leaves your network',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const SettingsDataPrivacyScreen()),
+                ),
+              ),
+              _Row(
+                icon: Icons.notifications_rounded,
+                iconColor: Wd.accent,
+                title: 'Notifications',
+                subtitle: 'Connection and file alerts',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const SettingsNotificationsScreen()),
+                ),
+              ),
+            ]),
 
-            _sectionLabel('HELP & LEGAL'),
-            _settingsTile(icon: Icons.help_rounded, iconColor: const Color(0xFF0A84FF), title: 'How to Use', subtitle: 'Step-by-step guide to WinDeck', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsHelpScreen()))),
-            _settingsTile(icon: Icons.gavel_rounded, iconColor: Colors.white54, title: 'Legal & Privacy Policy', subtitle: 'Terms, licenses, and policies', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsLegalScreen()))),
+            const _SectionLabel('Help & legal'),
+            _Group(children: [
+              _Row(
+                icon: Icons.help_rounded,
+                iconColor: Wd.accent,
+                title: 'How to Use',
+                subtitle: 'Step-by-step guide to WinDeck',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsHelpScreen()),
+                ),
+              ),
+              _Row(
+                icon: Icons.gavel_rounded,
+                iconColor: Wd.fgA(0.5),
+                title: 'Legal & Privacy Policy',
+                subtitle: 'Terms, licenses and policies',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const SettingsLegalScreen()),
+                ),
+              ),
+            ]),
 
-            _sectionLabel('ABOUT'),
-            _settingsTile(icon: Icons.info_rounded, iconColor: const Color(0xFF0A84FF), title: 'About & Credits', subtitle: 'Developer info, inspiration, tech used', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsAboutScreen()))),
-            _settingsTile(
-              icon: Icons.system_update_rounded, 
-              iconColor: const Color(0xFF0A84FF), 
-              title: 'Check for Updates', 
-              subtitle: _isCheckingForUpdate ? 'Checking...' : 'Check if a newer version is available', 
-              onTap: _isCheckingForUpdate ? () {} : _checkForUpdate,
-            ),
+            const _SectionLabel('About'),
+            _Group(children: [
+              _Row(
+                icon: Icons.info_rounded,
+                iconColor: Wd.accent,
+                title: 'About & Credits',
+                subtitle: 'Developer, inspiration, tech used',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const SettingsAboutScreen()),
+                ),
+              ),
+              _Row(
+                icon: Icons.system_update_rounded,
+                iconColor: Wd.accent,
+                title: 'Check for Updates',
+                subtitle: _isCheckingForUpdate
+                    ? 'Checking...'
+                    : 'See if a newer version is available',
+                showChevron: false,
+                trailing: _isCheckingForUpdate
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Wd.accent,
+                        ),
+                      )
+                    : null,
+                onTap: _isCheckingForUpdate ? null : _checkForUpdate,
+              ),
+            ]),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 26),
             Center(
-              child: Text('WinDeck v${Globals.appVersion} · Made with ❤️ for Windows', style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 11)),
+              child: Text(
+                'WinDeck v${_version.isEmpty ? Globals.appVersion : _version}\nMade with ❤️ for Windows',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Wd.fgA(0.25),
+                  fontSize: 11,
+                  height: 1.6,
+                ),
+              ),
             ),
           ],
         ),
@@ -239,25 +528,159 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Device Name', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: Wd.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(
+          'Device Name',
+          style: TextStyle(color: Wd.fg, fontWeight: FontWeight.w700),
+        ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            hintText: 'e.g. My OnePlus',
-            hintStyle: const TextStyle(color: Colors.white38),
-            filled: true, fillColor: Colors.white.withValues(alpha: 0.05),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-          ),
+          style: TextStyle(color: Wd.fg),
+          decoration: _inputDecoration('e.g. My OnePlus'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           TextButton(
-            onPressed: () { conn.setDeviceName(ctrl.text.trim()); Navigator.pop(ctx); },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: TextStyle(color: Wd.fgA(0.54))),
+          ),
+          TextButton(
+            onPressed: () {
+              conn.setDeviceName(ctrl.text.trim());
+              Navigator.pop(ctx);
+            },
+            child: Text(
+              'Save',
+              style: TextStyle(color: Wd.accent, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CircleIconButton extends StatelessWidget {
+  const _CircleIconButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Wd.fgA(0.06),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Wd.fgA(0.08)),
+        ),
+        child: Icon(icon, size: 16, color: Wd.fgA(0.7)),
+      ),
+    );
+  }
+}
+
+InputDecoration _inputDecoration(String hint) => InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(color: Wd.fgA(0.38)),
+      filled: true,
+      fillColor: Wd.fgA(0.05),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    );
+
+// ─── Appearance card ─────────────────────────────────────────────────────────
+class _AppearanceCard extends StatelessWidget {
+  const _AppearanceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ThemeController>();
+    const options = [
+      ('system', 'System', Icons.brightness_auto_rounded),
+      ('light', 'Light', Icons.light_mode_rounded),
+      ('dark', 'Dark', Icons.dark_mode_rounded),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: Wd.glass(radius: 20, bloom: 0.08),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Theme',
+            style: TextStyle(
+              color: Wd.fg,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Follows your phone, or pin it to light or dark.',
+            style: TextStyle(color: Wd.fgA(0.42), fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final (value, label, icon) in options) ...[
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => controller.setMode(value),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: controller.mode == value
+                            ? Wd.accent.withValues(alpha: Wd.isLight ? 0.14 : 0.18)
+                            : Wd.fgA(0.04),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: controller.mode == value
+                              ? Wd.accent.withValues(alpha: 0.55)
+                              : Wd.fgA(0.07),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            icon,
+                            size: 20,
+                            color: controller.mode == value
+                                ? Wd.accent
+                                : Wd.fgA(0.5),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: controller.mode == value
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: controller.mode == value
+                                  ? Wd.accent
+                                  : Wd.fgA(0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (value != 'dark') const SizedBox(width: 8),
+              ],
+            ],
           ),
         ],
       ),
@@ -274,42 +697,77 @@ class SettingsPreferencesScreen extends StatelessWidget {
     final conn = context.watch<ConnectionProvider>();
     return _SubScreen(
       title: 'Preferences',
-      icon: Icons.tune_rounded,
-      iconColor: Colors.orangeAccent,
       children: [
-        _SubSection(label: 'FEEDBACK', children: [
-          SwitchListTile(
-            title: const Text('Haptic Feedback', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Vibrate on tile press', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+        const _SectionLabel('Feedback'),
+        _Group(children: [
+          _SwitchRow(
+            title: 'Haptic Feedback',
+            subtitle: 'Vibrate on every tap',
             value: conn.hapticsEnabled,
-            activeThumbColor: Colors.orangeAccent,
-            onChanged: (v) => conn.setHaptics(v),
+            onChanged: conn.setHaptics,
           ),
-          SwitchListTile(
-            title: const Text('Sound Effects', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Play tap sounds', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+          _SwitchRow(
+            title: 'Sound Effects',
+            subtitle: 'Play tap sounds',
             value: conn.soundsEnabled,
-            activeThumbColor: Colors.orangeAccent,
-            onChanged: (v) => conn.setSounds(v),
+            onChanged: conn.setSounds,
           ),
         ]),
-        _SubSection(label: 'SYNC', children: [
-          SwitchListTile(
-            title: const Text('Clipboard Auto-Sync', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Sync clipboard between phone and PC', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+        const _SectionLabel('Sync'),
+        _Group(children: [
+          _SwitchRow(
+            title: 'Clipboard Auto-Sync',
+            subtitle: 'Sync clipboard between phone and PC',
             value: conn.clipboardSyncEnabled,
-            activeThumbColor: Colors.orangeAccent,
-            onChanged: (v) => conn.setClipboardSync(v),
+            onChanged: conn.setClipboardSync,
           ),
-          SwitchListTile(
-            title: const Text('Context Auto-Switch', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Auto-switch pages based on active PC app', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+          _SwitchRow(
+            title: 'Context Auto-Switch',
+            subtitle: 'Switch pages based on the active PC app',
             value: conn.autoSwitchEnabled,
-            activeThumbColor: Colors.orangeAccent,
-            onChanged: (v) => conn.setAutoSwitch(v),
+            onChanged: conn.setAutoSwitch,
           ),
         ]),
       ],
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      value: value,
+      onChanged: onChanged,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      activeThumbColor: Wd.onAccent,
+      activeTrackColor: Wd.accent,
+      inactiveThumbColor: Wd.fgA(0.55),
+      inactiveTrackColor: Wd.fgA(0.10),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: Wd.fg,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(color: Wd.fgA(0.42), fontSize: 12),
+      ),
     );
   }
 }
@@ -329,44 +787,40 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     final pages = context.watch<PagesProvider>();
     return _SubScreen(
       title: 'Manage Pages',
-      icon: Icons.layers_rounded,
-      iconColor: const Color(0xFF4DA3FF),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text('Drag ≡ to reorder. Tap ✏️ to rename. Custom pages can be deleted.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+          padding: const EdgeInsets.only(left: 6, bottom: 12),
+          child: Text(
+            'Drag the handle to reorder. Tap the pencil to rename. Custom pages can be deleted.',
+            style: TextStyle(color: Wd.fgA(0.42), fontSize: 12, height: 1.5),
+          ),
         ),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: pages.pages.length,
-          onReorder: (oldIndex, newIndex) {
-            pages.reorderPage(oldIndex, newIndex);
-          },
+          onReorder: pages.reorderPage,
           itemBuilder: (context, index) {
             final page = pages.pages[index];
             final isCustom = page.type == 'custom';
             return Container(
               key: ValueKey(page.name + index.toString()),
-              margin: const EdgeInsets.only(bottom: 6),
+              margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-              ),
+              decoration: Wd.glass(radius: 16, bloom: 0.05),
               child: Row(
                 children: [
                   ReorderableDragStartListener(
                     index: index,
-                    child: Icon(Icons.drag_handle_rounded, color: Colors.white.withValues(alpha: 0.3), size: 20),
+                    child: Icon(Icons.drag_indicator_rounded,
+                        color: Wd.fgA(0.3), size: 20),
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    width: 8, height: 8,
+                    width: 8,
+                    height: 8,
                     decoration: BoxDecoration(
-                      color: isCustom ? const Color(0xFF4DA3FF) : const Color(0xFF0A84FF),
+                      color: isCustom ? Wd.accentSoft : Wd.accent,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -375,25 +829,42 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(page.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14)),
-                        Text(page.type.toUpperCase(), style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 10, letterSpacing: 0.8)),
+                        Text(
+                          page.name,
+                          style: TextStyle(
+                            color: Wd.fg,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          page.type.toUpperCase(),
+                          style: TextStyle(
+                            color: Wd.fgA(0.3),
+                            fontSize: 10,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   if (isCustom) ...[
                     IconButton(
-                      icon: const Icon(Icons.edit_rounded, color: Colors.white38, size: 18),
+                      icon: Icon(Icons.edit_rounded,
+                          color: Wd.fgA(0.4), size: 18),
                       onPressed: () => _renamePage(context, pages, index),
-                      padding: EdgeInsets.zero, constraints: const BoxConstraints(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
                     ),
                     const SizedBox(width: 12),
                     IconButton(
-                      icon: const Icon(Icons.delete_rounded, color: Colors.redAccent, size: 18),
+                      icon: Icon(Icons.delete_rounded, color: Wd.red, size: 18),
                       onPressed: () => _deletePage(context, pages, index),
-                      padding: EdgeInsets.zero, constraints: const BoxConstraints(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
                     ),
                   ] else
-                    Icon(Icons.lock_rounded, size: 14, color: Colors.white.withValues(alpha: 0.2)),
+                    Icon(Icons.lock_rounded, size: 14, color: Wd.fgA(0.22)),
                 ],
               ),
             );
@@ -408,23 +879,34 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Rename Page', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: Wd.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(
+          'Rename Page',
+          style: TextStyle(color: Wd.fg, fontWeight: FontWeight.w700),
+        ),
         content: TextField(
-          controller: ctrl, autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            hintText: 'New page name', hintStyle: const TextStyle(color: Colors.white38),
-            filled: true, fillColor: Colors.white.withValues(alpha: 0.05),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-          ),
+          controller: ctrl,
+          autofocus: true,
+          style: TextStyle(color: Wd.fg),
+          decoration: _inputDecoration('New page name'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           TextButton(
-            onPressed: () { if (ctrl.text.trim().isNotEmpty) pages.renamePage(index, ctrl.text.trim()); Navigator.pop(ctx); },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF0A84FF), fontWeight: FontWeight.bold)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: TextStyle(color: Wd.fgA(0.54))),
+          ),
+          TextButton(
+            onPressed: () {
+              if (ctrl.text.trim().isNotEmpty) {
+                pages.renamePage(index, ctrl.text.trim());
+              }
+              Navigator.pop(ctx);
+            },
+            child: Text(
+              'Save',
+              style: TextStyle(color: Wd.accent, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -435,15 +917,30 @@ class _SettingsPagesScreenState extends State<SettingsPagesScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B0B0C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Page', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text('Delete "${pages.pages[index].name}"? This cannot be undone.', style: const TextStyle(color: Colors.white70)),
+        backgroundColor: Wd.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(
+          'Delete Page',
+          style: TextStyle(color: Wd.fg, fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'Delete "${pages.pages[index].name}"? This cannot be undone.',
+          style: TextStyle(color: Wd.fgA(0.7), height: 1.5),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           TextButton(
-            onPressed: () { pages.deletePage(index); Navigator.pop(ctx); },
-            child: const Text('Delete', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: TextStyle(color: Wd.fgA(0.54))),
+          ),
+          TextButton(
+            onPressed: () {
+              pages.deletePage(index);
+              Navigator.pop(ctx);
+            },
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Wd.red, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -459,24 +956,52 @@ class SettingsDataPrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SubScreen(
       title: 'Data & Privacy',
-      icon: Icons.shield_rounded,
-      iconColor: Colors.greenAccent,
       children: [
-        _PrivacyCard(icon: Icons.wifi_rounded, color: Colors.greenAccent, title: '100% Local & Offline', body: 'All communication happens directly between your PC and phone over your local Wi-Fi. WinDeck never uses the internet.'),
-        _PrivacyCard(icon: Icons.analytics_outlined, color: Colors.greenAccent, title: 'No Data Collection', body: 'WinDeck collects zero analytics, usage data, crash reports, or personal information. Your layout and settings stay only on your device.'),
-        _PrivacyCard(icon: Icons.share_outlined, color: Colors.greenAccent, title: 'No Third-Party Sharing', body: 'Your data is never shared with third parties. There are no ads, no tracking, and no telemetry services.'),
-        _PrivacyCard(icon: Icons.folder_zip_outlined, color: const Color(0xFF0A84FF), title: 'File Transfers Stay Local', body: 'Files sent via DropZone go directly over Wi-Fi — never through a cloud or external server.'),
+        _InfoCard(
+          icon: Icons.wifi_rounded,
+          color: Wd.green,
+          title: '100% Local & Offline',
+          body:
+              'All communication happens directly between your PC and phone over your local Wi-Fi. WinDeck never uses the internet.',
+        ),
+        _InfoCard(
+          icon: Icons.analytics_outlined,
+          color: Wd.green,
+          title: 'No Data Collection',
+          body:
+              'WinDeck collects zero analytics, usage data, crash reports or personal information. Your layout and settings stay only on your device.',
+        ),
+        _InfoCard(
+          icon: Icons.share_outlined,
+          color: Wd.green,
+          title: 'No Third-Party Sharing',
+          body:
+              'Your data is never shared with third parties. There are no ads, no tracking and no telemetry services.',
+        ),
+        _InfoCard(
+          icon: Icons.folder_zip_outlined,
+          color: Wd.accent,
+          title: 'File Transfers Stay Local',
+          body:
+              'Files sent via DropZone go directly over Wi-Fi — never through a cloud or external server.',
+        ),
       ],
     );
   }
 }
 
-class _PrivacyCard extends StatelessWidget {
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+
   final IconData icon;
   final Color color;
   final String title;
   final String body;
-  const _PrivacyCard({required this.icon, required this.color, required this.title, required this.body});
 
   @override
   Widget build(BuildContext context) {
@@ -484,16 +1009,20 @@ class _PrivacyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        color: color.withValues(alpha: Wd.isLight ? 0.06 : 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.20)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 32, height: 32,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
             child: Icon(icon, color: color, size: 16),
           ),
           const SizedBox(width: 12),
@@ -501,9 +1030,23 @@ class _PrivacyCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: Wd.fg,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(body, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12, height: 1.5)),
+                Text(
+                  body,
+                  style: TextStyle(
+                    color: Wd.fgA(0.52),
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -518,10 +1061,12 @@ class SettingsNotificationsScreen extends StatefulWidget {
   const SettingsNotificationsScreen({super.key});
 
   @override
-  State<SettingsNotificationsScreen> createState() => _SettingsNotificationsScreenState();
+  State<SettingsNotificationsScreen> createState() =>
+      _SettingsNotificationsScreenState();
 }
 
-class _SettingsNotificationsScreenState extends State<SettingsNotificationsScreen> {
+class _SettingsNotificationsScreenState
+    extends State<SettingsNotificationsScreen> {
   bool _onConnect = true;
   bool _onDisconnect = true;
   bool _onFile = false;
@@ -536,10 +1081,10 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
     final prefs = await SharedPreferences.getInstance();
     if (mounted) {
       setState(() {
-      _onConnect = prefs.getBool('notif_connect') ?? true;
-      _onDisconnect = prefs.getBool('notif_disconnect') ?? true;
-      _onFile = prefs.getBool('notif_file') ?? false;
-    });
+        _onConnect = prefs.getBool('notif_connect') ?? true;
+        _onDisconnect = prefs.getBool('notif_disconnect') ?? true;
+        _onFile = prefs.getBool('notif_file') ?? false;
+      });
     }
   }
 
@@ -548,9 +1093,12 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
     await prefs.setBool(key, value);
   }
 
-  Future<void> _handleToggle(String key, bool currentValue, Function(bool) updateState) async {
+  Future<void> _handleToggle(
+    String key,
+    bool currentValue,
+    Function(bool) updateState,
+  ) async {
     if (currentValue) {
-      // Trying to turn it ON
       var status = await Permission.notification.status;
       if (!status.isGranted) {
         status = await Permission.notification.request();
@@ -559,15 +1107,17 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
         updateState(true);
         _save(key, true);
       } else {
-        // Permission denied, can't turn on
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Notification permission is required.')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Notification permission is required.'),
+            ),
+          );
         }
         updateState(false);
         _save(key, false);
       }
     } else {
-      // Turning off
       updateState(false);
       _save(key, false);
     }
@@ -577,32 +1127,32 @@ class _SettingsNotificationsScreenState extends State<SettingsNotificationsScree
   Widget build(BuildContext context) {
     return _SubScreen(
       title: 'Notifications',
-      icon: Icons.notifications_rounded,
-      iconColor: const Color(0xFF0A84FF),
       children: [
-        _SubSection(label: 'DEVICE EVENTS', children: [
-          SwitchListTile(
-            title: const Text('Device Connected', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Alert when a phone pairs successfully', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+        const _SectionLabel('Device events'),
+        _Group(children: [
+          _SwitchRow(
+            title: 'Device Connected',
+            subtitle: 'Alert when a phone pairs successfully',
             value: _onConnect,
-            activeThumbColor: const Color(0xFF0A84FF),
-            onChanged: (v) => _handleToggle('notif_connect', v, (newVal) => setState(() => _onConnect = newVal)),
+            onChanged: (v) => _handleToggle(
+                'notif_connect', v, (n) => setState(() => _onConnect = n)),
           ),
-          SwitchListTile(
-            title: const Text('Device Disconnected', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Alert when a paired phone disconnects', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+          _SwitchRow(
+            title: 'Device Disconnected',
+            subtitle: 'Alert when a paired phone disconnects',
             value: _onDisconnect,
-            activeThumbColor: const Color(0xFF0A84FF),
-            onChanged: (v) => _handleToggle('notif_disconnect', v, (newVal) => setState(() => _onDisconnect = newVal)),
+            onChanged: (v) => _handleToggle(
+                'notif_disconnect', v, (n) => setState(() => _onDisconnect = n)),
           ),
         ]),
-        _SubSection(label: 'FILE EVENTS', children: [
-          SwitchListTile(
-            title: const Text('File Received', style: TextStyle(color: Colors.white)),
-            subtitle: Text('Alert when a file arrives from your phone', style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)),
+        const _SectionLabel('File events'),
+        _Group(children: [
+          _SwitchRow(
+            title: 'File Received',
+            subtitle: 'Alert when a file arrives from your phone',
             value: _onFile,
-            activeThumbColor: const Color(0xFF0A84FF),
-            onChanged: (v) => _handleToggle('notif_file', v, (newVal) => setState(() => _onFile = newVal)),
+            onChanged: (v) =>
+                _handleToggle('notif_file', v, (n) => setState(() => _onFile = n)),
           ),
         ]),
       ],
@@ -618,16 +1168,49 @@ class SettingsHelpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SubScreen(
       title: 'How to Use',
-      icon: Icons.help_rounded,
-      iconColor: const Color(0xFF0A84FF),
-      children: [
-        _HelpStep(n: 1, title: 'Start the Server', body: 'Open WinDeck on your PC. Enter a room name and click "Start Server". A 6-digit Pairing Code will appear on the dashboard.'),
-        _HelpStep(n: 2, title: 'Connect Your Phone', body: 'Open WinDeck on your Android phone. Both devices must be on the same Wi-Fi. The app will auto-discover your PC, or enter the Pairing Code manually.'),
-        _HelpStep(n: 3, title: 'Build Your Layout', body: 'On the PC app, go to the Editor tab. Drag tiles (PC Apps, System Controls, Websites) onto the phone preview. Click "Save & Sync" — tiles appear on your phone instantly.'),
-        _HelpStep(n: 4, title: 'Transfer Files (DropZone)', body: 'Phone → PC: Tap the DropZone tile, select a file — it lands in your PC\'s Downloads folder.\nPC → Phone: Click "Send to Phone" on the Dashboard, choose a file, and it opens on your phone.'),
-        _HelpStep(n: 5, title: 'Use AirMouse', body: 'Tap the AirMouse tile on your phone. Drag anywhere on the touchpad to move the mouse. Tap to left-click, long press to right-click. Use the right strip to scroll.'),
-        _HelpStep(n: 6, title: 'Rename Device', body: 'On the PC Dashboard, click the ✏️ icon next to your device name to give it a custom label. On the phone, go to Settings to change your phone\'s name.'),
-        _HelpStep(n: 7, title: 'Features & Limitations', body: '• File Sharing: Supports all file types. Max size is virtually unlimited but relies on your local Wi-Fi speed and device RAM.\n• Connectivity: Requires a local network. Will not work on public Wi-Fi networks that block P2P connections.\n• Compatibility: PC app requires Windows 10/11. Phone app requires Android 5.0+.'),
+      children: const [
+        _HelpStep(
+          n: 1,
+          title: 'Start the Server',
+          body:
+              'Open WinDeck on your PC. Enter a room name and click "Start Server". A 6-digit Pairing Code will appear on the dashboard.',
+        ),
+        _HelpStep(
+          n: 2,
+          title: 'Connect Your Phone',
+          body:
+              'Open WinDeck on your Android phone. Both devices must be on the same Wi-Fi. The app will auto-discover your PC, or enter the Pairing Code manually.',
+        ),
+        _HelpStep(
+          n: 3,
+          title: 'Build Your Layout',
+          body:
+              'On the PC app, go to the Editor tab. Drag tiles (PC Apps, System Controls, Websites) onto the phone preview. Click "Save & Sync" — tiles appear on your phone instantly.',
+        ),
+        _HelpStep(
+          n: 4,
+          title: 'Transfer Files (DropZone)',
+          body:
+              'Phone → PC: Tap the DropZone tile, select a file — it lands in your PC\'s Downloads folder.\nPC → Phone: Click "Send to Phone" on the Dashboard, choose a file, and it opens on your phone.',
+        ),
+        _HelpStep(
+          n: 5,
+          title: 'Use AirMouse',
+          body:
+              'Tap the AirMouse tile on your phone. Drag anywhere on the touchpad to move the mouse. Tap to left-click, long press to right-click. Use the right strip to scroll.',
+        ),
+        _HelpStep(
+          n: 6,
+          title: 'Rename Device',
+          body:
+              'On the PC Dashboard, click the ✏️ icon next to your device name to give it a custom label. On the phone, go to Settings to change your phone\'s name.',
+        ),
+        _HelpStep(
+          n: 7,
+          title: 'Features & Limitations',
+          body:
+              '• File Sharing: Supports all file types. Max size is virtually unlimited but relies on your local Wi-Fi speed and device RAM.\n• Connectivity: Requires a local network. Will not work on public Wi-Fi networks that block P2P connections.\n• Compatibility: PC app requires Windows 10/11. Phone app requires Android 5.0+.',
+        ),
       ],
     );
   }
@@ -644,27 +1227,50 @@ class _HelpStep extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
+      decoration: Wd.glass(radius: 16, bloom: 0.05),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 28, height: 28,
-            decoration: BoxDecoration(color: const Color(0xFF0A84FF), borderRadius: BorderRadius.circular(8)),
-            child: Center(child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13))),
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: Wd.accent,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Center(
+              child: Text(
+                '$n',
+                style: TextStyle(
+                  color: Wd.onAccent,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: Wd.fg,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(body, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12, height: 1.5)),
+                Text(
+                  body,
+                  style: TextStyle(
+                    color: Wd.fgA(0.52),
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -682,13 +1288,27 @@ class SettingsLegalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SubScreen(
       title: 'Legal & Privacy',
-      icon: Icons.gavel_rounded,
-      iconColor: Colors.white54,
-      children: [
-        _LegalSection(title: 'Terms of Use', body: 'WinDeck is provided as-is for personal, non-commercial use. You agree not to reverse-engineer, redistribute, or use the software for any unlawful purpose. The developers are not liable for any damage, data loss, or security issues arising from use of this software.'),
-        _LegalSection(title: 'Privacy Policy', body: 'WinDeck does not collect, store, or transmit any personal data to external parties. All data — including your device name, layout configuration, and transferred files — remains strictly on your local devices. WinDeck has no backend server, no database, and no user accounts.'),
-        _LegalSection(title: 'Open Source Licenses', body: 'WinDeck is built using open-source technologies including Node.js, Electron, Flutter, Socket.IO, Express, and Tailwind CSS. Each carries its own respective open-source license. This product is not affiliated with or endorsed by any of these projects.'),
-        _LegalSection(title: 'No Warranty', body: 'This software is provided without warranty of any kind, express or implied. Use at your own risk. Features may change, break, or be removed in future versions without notice.'),
+      children: const [
+        _LegalSection(
+          title: 'Terms of Use',
+          body:
+              'WinDeck is provided as-is for personal, non-commercial use. You agree not to reverse-engineer, redistribute, or use the software for any unlawful purpose. The developers are not liable for any damage, data loss, or security issues arising from use of this software.',
+        ),
+        _LegalSection(
+          title: 'Privacy Policy',
+          body:
+              'WinDeck does not collect, store, or transmit any personal data to external parties. All data — including your device name, layout configuration, and transferred files — remains strictly on your local devices. WinDeck has no backend server, no database, and no user accounts.',
+        ),
+        _LegalSection(
+          title: 'Open Source Licenses',
+          body:
+              'WinDeck is built using open-source technologies including Node.js, Electron, Flutter, Socket.IO, Express, and Tailwind CSS. Each carries its own respective open-source license. This product is not affiliated with or endorsed by any of these projects.',
+        ),
+        _LegalSection(
+          title: 'No Warranty',
+          body:
+              'This software is provided without warranty of any kind, express or implied. Use at your own risk. Features may change, break, or be removed in future versions without notice.',
+        ),
       ],
     );
   }
@@ -704,17 +1324,23 @@ class _LegalSection extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
+      decoration: Wd.glass(radius: 16, bloom: 0.05),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(
+            title,
+            style: TextStyle(
+              color: Wd.fg,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text(body, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12, height: 1.6)),
+          Text(
+            body,
+            style: TextStyle(color: Wd.fgA(0.52), fontSize: 12, height: 1.6),
+          ),
         ],
       ),
     );
@@ -727,64 +1353,124 @@ class SettingsAboutScreen extends StatelessWidget {
 
   Future<void> _openUrl(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return _SubScreen(
       title: 'About & Credits',
-      icon: Icons.info_rounded,
-      iconColor: const Color(0xFF0A84FF),
       children: [
-        // Developer Card
+        // Developer card
         Container(
           padding: const EdgeInsets.all(16),
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [const Color(0xFF0A84FF).withValues(alpha: 0.15), Colors.transparent],
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [
+                Wd.accent.withValues(alpha: Wd.isLight ? 0.12 : 0.15),
+                Colors.transparent,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF0A84FF).withValues(alpha: 0.25)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Wd.accent.withValues(alpha: 0.25)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('DEVELOPER', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
+              Text(
+                'DEVELOPER',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: Wd.accent,
+                  letterSpacing: 1.5,
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Container(
-                    width: 50, height: 50,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF0A84FF), Color(0xFF4DA3FF)]),
+                      gradient: LinearGradient(
+                        colors: [Wd.accent, Wd.accentSoft],
+                      ),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Center(child: Text('DS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16))),
+                    child: Center(
+                      child: Text(
+                        'DS',
+                        style: TextStyle(
+                          color: Wd.onAccent,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Darshan Satbhai', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text('Flutter & React Developer\nPrompt Engineer & AI Specialist', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12, height: 1.4)),
+                        Text(
+                          'Darshan Satbhai',
+                          style: TextStyle(
+                            color: Wd.fg,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          'Flutter & React Developer\nPrompt Engineer & AI Specialist',
+                          style: TextStyle(
+                            color: Wd.fgA(0.5),
+                            fontSize: 12,
+                            height: 1.4,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              // Social Links
               Wrap(
-                spacing: 8, runSpacing: 8,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  _SocialBtn(icon: Icons.language_rounded, label: 'Portfolio', color: const Color(0xFF0A84FF), onTap: () => _openUrl('https://www.daarshannexaa.in/')),
-                  _SocialBtn(icon: Icons.code_rounded, label: 'GitHub', color: Colors.white70, onTap: () => _openUrl('https://github.com/satbhai444')),
-                  _SocialBtn(icon: Icons.camera_alt_rounded, label: 'Instagram', color: Colors.pinkAccent, onTap: () => _openUrl('https://www.instagram.com/darshannn.0801')),
-                  _SocialBtn(icon: Icons.work_rounded, label: 'LinkedIn', color: Colors.blueAccent, onTap: () => _openUrl('https://linkedin.com/in/darshan-satbhai')),
+                  _SocialBtn(
+                    icon: Icons.language_rounded,
+                    label: 'Portfolio',
+                    color: Wd.accent,
+                    onTap: () => _openUrl('https://www.daarshannexaa.in/'),
+                  ),
+                  _SocialBtn(
+                    icon: Icons.code_rounded,
+                    label: 'GitHub',
+                    color: Wd.fgA(0.7),
+                    onTap: () => _openUrl('https://github.com/satbhai444'),
+                  ),
+                  _SocialBtn(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'Instagram',
+                    color: Wd.pink,
+                    onTap: () =>
+                        _openUrl('https://www.instagram.com/darshannn.0801'),
+                  ),
+                  _SocialBtn(
+                    icon: Icons.work_rounded,
+                    label: 'LinkedIn',
+                    color: Wd.blue,
+                    onTap: () =>
+                        _openUrl('https://linkedin.com/in/darshan-satbhai'),
+                  ),
                 ],
               ),
             ],
@@ -795,19 +1481,27 @@ class SettingsAboutScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-          ),
+          decoration: Wd.glass(radius: 16, bloom: 0.05),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('INSPIRATION', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.5)),
+              Text(
+                'INSPIRATION',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: Wd.fgA(0.38),
+                  letterSpacing: 1.5,
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
                 'WinDeck draws inspiration from PhoneDeck — a fantastic web-based tool that lets you use your phone as a stream deck. We love what they built.\n\nWinDeck takes a different approach: it runs fully offline, is open for customization, and targets Windows-native control rather than a browser-based experience.',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12, height: 1.6),
+                style: TextStyle(
+                  color: Wd.fgA(0.55),
+                  fontSize: 12,
+                  height: 1.6,
+                ),
               ),
               const SizedBox(height: 10),
               GestureDetector(
@@ -815,9 +1509,16 @@ class SettingsAboutScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.open_in_new_rounded, color: Color(0xFF0A84FF), size: 14),
+                    Icon(Icons.open_in_new_rounded, color: Wd.accent, size: 14),
                     const SizedBox(width: 6),
-                    Text('Visit phonedeck.io', style: const TextStyle(color: Color(0xFF0A84FF), fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(
+                      'Visit phonedeck.io',
+                      style: TextStyle(
+                        color: Wd.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -825,28 +1526,51 @@ class SettingsAboutScreen extends StatelessWidget {
           ),
         ),
 
-        // Built With
+        // Built with
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-          ),
+          decoration: Wd.glass(radius: 16, bloom: 0.05),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('BUILT WITH', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.5)),
+              Text(
+                'BUILT WITH',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: Wd.fgA(0.38),
+                  letterSpacing: 1.5,
+                ),
+              ),
               const SizedBox(height: 12),
               Wrap(
-                spacing: 8, runSpacing: 8,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  _TechChip(label: 'Flutter', icon: Icons.phone_android_rounded, color: const Color(0xFF0A84FF)),
-                  _TechChip(label: 'Electron', icon: Icons.desktop_windows_rounded, color: Colors.blueAccent),
-                  _TechChip(label: 'Socket.IO', icon: Icons.bolt_rounded, color: Colors.amberAccent),
-                  _TechChip(label: 'Express.js', icon: Icons.cloud_rounded, color: Colors.greenAccent),
-                  _TechChip(label: 'Tailwind CSS', icon: Icons.style_rounded, color: Colors.tealAccent),
-                  _TechChip(label: 'Multer', icon: Icons.upload_rounded, color: Colors.orangeAccent),
+                  _TechChip(
+                      label: 'Flutter',
+                      icon: Icons.phone_android_rounded,
+                      color: Wd.accent),
+                  _TechChip(
+                      label: 'Electron',
+                      icon: Icons.desktop_windows_rounded,
+                      color: Wd.blue),
+                  _TechChip(
+                      label: 'Socket.IO',
+                      icon: Icons.bolt_rounded,
+                      color: Wd.amber),
+                  _TechChip(
+                      label: 'Express.js',
+                      icon: Icons.cloud_rounded,
+                      color: Wd.green),
+                  _TechChip(
+                      label: 'Tailwind CSS',
+                      icon: Icons.style_rounded,
+                      color: Wd.teal),
+                  _TechChip(
+                      label: 'Multer',
+                      icon: Icons.upload_rounded,
+                      color: Wd.orange),
                 ],
               ),
             ],
@@ -854,7 +1578,12 @@ class SettingsAboutScreen extends StatelessWidget {
         ),
 
         const SizedBox(height: 16),
-        Center(child: Text('WinDeck v${Globals.appVersion} · © 2026 Darshan Satbhai', style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 11))),
+        Center(
+          child: Text(
+            'WinDeck v${Globals.appVersion} · © 2026 Darshan Satbhai',
+            style: TextStyle(color: Wd.fgA(0.25), fontSize: 11),
+          ),
+        ),
         const SizedBox(height: 24),
       ],
     );
@@ -866,7 +1595,12 @@ class _SocialBtn extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback onTap;
-  const _SocialBtn({required this.icon, required this.label, required this.color, required this.onTap});
+  const _SocialBtn({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -875,7 +1609,7 @@ class _SocialBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
@@ -884,7 +1618,14 @@ class _SocialBtn extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 14),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -896,7 +1637,11 @@ class _TechChip extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  const _TechChip({required this.label, required this.icon, required this.color});
+  const _TechChip({
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -905,14 +1650,21 @@ class _TechChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: color, size: 12),
           const SizedBox(width: 5),
-          Text(label, style: TextStyle(color: color.withValues(alpha: 0.85), fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -922,63 +1674,42 @@ class _TechChip extends StatelessWidget {
 // ─── Reusable Sub-Screen Shell ────────────────────────────────────────────────
 class _SubScreen extends StatelessWidget {
   final String title;
-  final IconData icon;
-  final Color iconColor;
   final List<Widget> children;
-  const _SubScreen({required this.title, required this.icon, required this.iconColor, required this.children});
+  const _SubScreen({required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
+      backgroundColor: Wd.bg,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
           children: [
-            Icon(icon, color: iconColor, size: 18),
-            const SizedBox(width: 8),
-            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
+            Row(
+              children: [
+                _CircleIconButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  onTap: () => Navigator.pop(context),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Wd.fg,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ...children,
           ],
         ),
-        centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-      ),
-    );
-  }
-}
-
-class _SubSection extends StatelessWidget {
-  final String label;
-  final List<Widget> children;
-  const _SubSection({required this.label, required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 12, 0, 4),
-          child: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0A84FF), letterSpacing: 1.5)),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-          ),
-          child: Column(children: children),
-        ),
-      ],
     );
   }
 }

@@ -7,6 +7,7 @@ import '../services/discovery_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:open_filex/open_filex.dart';
 import '../services/file_transfer_service.dart';
+import '../theme/windeck_theme.dart';
 
 /// Phases of the connection lifecycle, used by the UI overlay.
 enum ConnectionPhase {
@@ -340,21 +341,21 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     final accepted = await showDialog<bool>(
       context: ctx,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF070708),
-        title: const Text('Incoming File', style: TextStyle(color: Colors.white)),
+        backgroundColor: Wd.panel,
+        title: Text('Incoming File', style: TextStyle(color: Wd.fg)),
         content: Text(
           'PC wants to send:\n$fileName\n\nDo you want to accept this file?',
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: Wd.fgA(0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx, false),
-            child: const Text('Decline', style: TextStyle(color: Colors.redAccent)),
+            child: Text('Decline', style: TextStyle(color: Wd.red)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
+            style: ElevatedButton.styleFrom(backgroundColor: Wd.accent),
             onPressed: () => Navigator.pop(dialogCtx, true),
-            child: const Text('Accept', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+            child: Text('Accept', style: TextStyle(color: Wd.bg, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -379,20 +380,20 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
         builder: (dialogCtx) {
           progressCtx = dialogCtx;
           return AlertDialog(
-            backgroundColor: const Color(0xFF070708),
-            title: const Text('Receiving file', style: TextStyle(color: Colors.white)),
+            backgroundColor: Wd.panel,
+            title: Text('Receiving file', style: TextStyle(color: Wd.fg)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(fileName, style: const TextStyle(color: Colors.white70)),
+                Text(fileName, style: TextStyle(color: Wd.fgA(0.70))),
                 const SizedBox(height: 16),
                 ValueListenableBuilder<double>(
                   valueListenable: progress,
                   builder: (_, value, __) => LinearProgressIndicator(
                     value: value <= 0 ? null : value,
-                    backgroundColor: Colors.white12,
-                    color: const Color(0xFF0A84FF),
+                    backgroundColor: Wd.fgA(0.12),
+                    color: Wd.accent,
                   ),
                 ),
               ],
@@ -445,16 +446,16 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     await showDialog<void>(
       context: ctx,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF070708),
-        title: const Text('File received', style: TextStyle(color: Colors.white)),
-        content: Text('Saved to:\n$saved', style: const TextStyle(color: Colors.white70)),
+        backgroundColor: Wd.panel,
+        title: Text('File received', style: TextStyle(color: Wd.fg)),
+        content: Text('Saved to:\n$saved', style: TextStyle(color: Wd.fgA(0.70))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
             child: const Text('Close'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0A84FF)),
+            style: ElevatedButton.styleFrom(backgroundColor: Wd.accent),
             onPressed: () async {
               Navigator.pop(dialogCtx);
               final result = await OpenFilex.open(saved);
@@ -462,7 +463,7 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
                 consoleLog('Could not open file: ${result.message}');
               }
             },
-            child: const Text('Open', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+            child: Text('Open', style: TextStyle(color: Wd.bg, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

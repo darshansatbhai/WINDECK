@@ -300,7 +300,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
   void _showSliderSheet() {
     final conn = context.read<ConnectionProvider>();
     final isVolume = widget.tile.payload == 'volume';
-    final color = isVolume ? const Color(0xFF0A84FF) : const Color(0xFFf59e0b);
+    final color = isVolume ? Wd.accent : Wd.amber;
     final icon = isVolume ? Icons.volume_up_rounded : Icons.brightness_6_rounded;
     final label = isVolume ? 'Volume' : 'Brightness';
     
@@ -312,9 +312,9 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
           height: 320,
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0B0C),
+            color: Wd.panel,
             borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: Wd.fgA(0.08)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -324,7 +324,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
               Text(label, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text('Swipe up/down on the tile\nor use buttons below', 
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
+                style: TextStyle(color: Wd.fgA(0.4), fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -363,11 +363,11 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                       child: Container(
                         width: 56, height: 56,
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.1),
+                          color: Wd.red.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                          border: Border.all(color: Wd.red.withValues(alpha: 0.3)),
                         ),
-                        child: const Icon(Icons.volume_off_rounded, color: Colors.redAccent, size: 24),
+                        child: Icon(Icons.volume_off_rounded, color: Wd.red, size: 24),
                       ),
                     )
                   else
@@ -453,8 +453,8 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
 
     // AMOLED glass tile: near-black fill with a whisper of white and a hairline
     // rim. Blue stays on buttons and interactive chrome, not on every card.
-    final Color tileColor = Colors.white.withValues(alpha: 0.02);
-    const Color tileBorderColor = Wd.hairline;
+    final Color tileColor = Wd.fgA(0.02);
+    Color tileBorderColor = Wd.hairline;
 
     return GestureDetector(
       onTap: _handleTap,
@@ -471,7 +471,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                 : Wd.glassGradient(strength: _isGestureTile ? 1.2 : 1),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: tileBorderColor, width: 1),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(color: Wd.rimDark, blurRadius: 22, spreadRadius: -14),
             ],
           ),
@@ -481,11 +481,11 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
               Expanded(
                 child: Center(
                   child: isEmpty
-                      ? Icon(Icons.add_rounded, size: 32, color: Colors.white.withValues(alpha: 0.2))
+                      ? Icon(Icons.add_rounded, size: 32, color: Wd.fgA(0.2))
                       : widget.tile.type == 'timer' && _remainingSeconds > 0
                           ? Text(
                               '${(_remainingSeconds ~/ 60).toString().padLeft(2, '0')}:${(_remainingSeconds % 60).toString().padLeft(2, '0')}',
-                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                              style: TextStyle(color: Wd.fg, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                             )
                           : isWebTile
                               ? Column(
@@ -497,7 +497,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                                         faviconUrl,
                                         width: 36, height: 36,
                                         fit: BoxFit.contain,
-                                        errorBuilder: (c, e, s) => const Icon(Icons.language_rounded, color: Colors.white70, size: 36),
+                                        errorBuilder: (c, e, s) => Icon(Icons.language_rounded, color: Wd.fgA(0.70), size: 36),
                                       ),
                                     ),
                                   ],
@@ -506,16 +506,16 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                                   ? Column(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(IconMapper.get(widget.tile.iconValue, widget.tile.payload), size: 40, color: Colors.white),
+                                        Icon(IconMapper.get(widget.tile.iconValue, widget.tile.payload), size: 40, color: Wd.fg),
                                         if (_isGestureTile) ...[
                                           const SizedBox(height: 4),
-                                          Icon(Icons.swap_vert_rounded, size: 16, color: Colors.white.withValues(alpha: 0.3)),
+                                          Icon(Icons.swap_vert_rounded, size: 16, color: Wd.fgA(0.3)),
                                         ],
                                         if (_isUploading && widget.tile.type == 'dropzone') ...[
                                           const SizedBox(height: 8),
-                                          const SizedBox(
+                                          SizedBox(
                                             width: 16, height: 16,
-                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                            child: CircularProgressIndicator(strokeWidth: 2, color: Wd.fg),
                                           ),
                                         ],
                                       ],
@@ -532,7 +532,7 @@ class _TileWidgetState extends State<TileWidget> with SingleTickerProviderStateM
                                           filterQuality: FilterQuality.high,
                                           errorBuilder: (c, e, s) => Container(
                                             color: Colors.transparent,
-                                            child: const Icon(Icons.apps_rounded, color: Colors.white30, size: 40),
+                                            child: Icon(Icons.apps_rounded, color: Wd.fgA(0.30), size: 40),
                                           ),
                                         ),
                                       ),

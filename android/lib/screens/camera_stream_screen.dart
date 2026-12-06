@@ -5,6 +5,8 @@ import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../providers/connection_provider.dart';
+import '../theme/windeck_theme.dart';
+import '../theme/theme_controller.dart';
 
 class CameraStreamScreen extends StatefulWidget {
   const CameraStreamScreen({super.key});
@@ -123,19 +125,21 @@ class _CameraStreamScreenState extends State<CameraStreamScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Repaint this route when the theme flips.
+    context.watch<ThemeController>();
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Wd.bg,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text('Webcam Bridge', style: TextStyle(color: Colors.white, fontSize: 18)),
+        backgroundColor: Wd.bg,
+        title: Text('Webcam Bridge', style: TextStyle(color: Wd.fg, fontSize: 18)),
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.white),
+          icon: Icon(LucideIcons.arrowLeft, color: Wd.fg),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           if (_cameras.length > 1)
             IconButton(
-              icon: const Icon(LucideIcons.switchCamera, color: Colors.white),
+              icon: Icon(LucideIcons.switchCamera, color: Wd.fg),
               onPressed: _toggleCamera,
             ),
         ],
@@ -146,21 +150,21 @@ class _CameraStreamScreenState extends State<CameraStreamScreen> {
             Expanded(
               child: Center(
                 child: _isInitializing
-                    ? const CircularProgressIndicator(color: Color(0xFF0A84FF))
+                    ? CircularProgressIndicator(color: Wd.accent)
                     : (_controller != null && _controller!.value.isInitialized)
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(24),
                             child: CameraPreview(_controller!),
                           )
-                        : const Text('Camera not available', style: TextStyle(color: Colors.white54)),
+                        : Text('Camera not available', style: TextStyle(color: Wd.fgA(0.54))),
               ),
             ),
             Container(
               padding: const EdgeInsets.all(24),
-              child: const Text(
+              child: Text(
                 'Streaming to PC\nAdd Browser Source to OBS:\nhttp://<PC-IP>:3000/camera-view',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 14, height: 1.5),
+                style: TextStyle(color: Wd.fgA(0.54), fontSize: 14, height: 1.5),
               ),
             ),
           ],
