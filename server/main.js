@@ -104,6 +104,10 @@ if (!gotTheLock) {
                 if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('connection-status', { connected, deviceName });
             });
 
+            serverInstance.onFileReceived((data) => {
+                if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('file-received', data);
+            });
+
             serverInstance.onTelemetry((data) => {
                 if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('telemetry-update', data);
             });

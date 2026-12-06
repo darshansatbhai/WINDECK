@@ -219,6 +219,10 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
+// Desktop toasts: main.js registers a callback so the UI can show a Windows
+// notification when the phone uploads a file. Null in headless/tests.
+let fileReceivedCallback = null;
+
 // DropZone file upload endpoint
 app.post('/upload', upload.single('file'), (req, res) => {
     const authHeader = req.headers['x-windeck-auth'];
@@ -238,6 +242,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
 
     logToFile(`[DropZone] File received: ${req.file.originalname}`);
     io.emit('file-received', { filename: req.file.originalname, path: req.file.path });
+    if (fileReceivedCallback) fileReceivedCallback({ filename: req.file.originalname, path: req.file.path });
     
     // Reveal in Windows Explorer
     shell.showItemInFolder(req.file.path);
@@ -621,6 +626,7 @@ module.exports = {
     regenerateOTP: () => generateOTP(),
     onOtp: (cb) => { otpCallback = cb; },
     onClientConnection: (cb) => { connectionCallback = cb; },
+    onFileReceived: (cb) => { fileReceivedCallback = cb; },
     onTelemetry: (cb) => { telemetryCallback = cb; },
     onMedia: (cb) => { mediaCallback = cb; },
     getAppList: async () => {

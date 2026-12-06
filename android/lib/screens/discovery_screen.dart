@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:lottie/lottie.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/connection_provider.dart';
 import 'qr_scanner_screen.dart';
@@ -660,8 +661,18 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   Text('Download it from our official website:', style: TextStyle(color: Wd.fgA(0.70), fontSize: 12)),
                   const SizedBox(height: 8),
                   GestureDetector(
-                    onTap: () {},
-                    child: Text('https://www.daarshannexaa.in', style: TextStyle(color: Wd.accent, fontSize: 13, decoration: TextDecoration.underline)),
+                    onTap: () => launchUrl(
+                      Uri.parse('https://www.daarshannexaa.in'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: Text(
+                      'https://www.daarshannexaa.in',
+                      style: TextStyle(
+                        color: Wd.accent,
+                        fontSize: 13,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                   ),
                 ],
               ),

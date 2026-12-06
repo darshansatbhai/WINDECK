@@ -7,6 +7,7 @@ import '../services/discovery_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:open_filex/open_filex.dart';
 import '../services/file_transfer_service.dart';
+import '../services/notification_service.dart';
 import '../theme/windeck_theme.dart';
 
 /// Phases of the connection lifecycle, used by the UI overlay.
@@ -50,6 +51,7 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   // Fix 2: Timer for stale-IP detection
   Timer? _reconnectTimer;
+  Timer? _disconnectAlertTimer;
   static const _staleIpThreshold = Duration(seconds: 5);
 
   // Fix 2: Discovery service for fallback
@@ -169,6 +171,7 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     _lastIp = ip;
     _lastPort = port;
     _skipNextAutoAuth = !autoAuth;
+    _disconnectAlertTimer?.cancel();
     // Cancel any ongoing discovery fallback
     _discoveryService.stopDiscovery();
     _reconnectTimer?.cancel();
@@ -194,7 +197,12 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     _socketService.authenticate(otp, deviceName, (success, error) async {
       final prefs = await SharedPreferences.getInstance();
       if (success) {
+        final wasConnected = _isConnected;
         _isConnected = true;
+        _disconnectAlertTimer?.cancel();
+        if (!wasConnected) {
+          NotificationService.instance.deviceConnected();
+        }
         _lastOtp = otp;
         _lastDeviceName = deviceName;
         _hasConnectedBefore = true;
@@ -293,14 +301,25 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Gap 5: Respects _isExplicitDisconnect guard to prevent phase overwrite.
   void _onSocketDisconnect() {
+    final wasConnected = _isConnected;
     _isConnected = false;
     if (!_isExplicitDisconnect) {
       _connectionPhase = ConnectionPhase.retrying;
       // Fix 2: Start the stale-IP timer on disconnect
       _startStaleIpTimer();
+      if (wasConnected) _scheduleDisconnectAlert();
     }
     _isExplicitDisconnect = false; // reset for next time
     notifyListeners();
+  }
+
+  /// Only alert when the link is still down after a short grace period, so a
+  /// reconnect blip does not produce a "disconnected" notification.
+  void _scheduleDisconnectAlert() {
+    _disconnectAlertTimer?.cancel();
+    _disconnectAlertTimer = Timer(const Duration(seconds: 8), () {
+      if (!_isConnected) NotificationService.instance.deviceDisconnected();
+    });
   }
 
   void _onStatus(Map<String, dynamic> data) {
@@ -440,6 +459,7 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     consoleLog('File saved to $saved');
+    NotificationService.instance.fileReceived(fileName, saved);
 
     if (ctx == null || !ctx.mounted) return;
 

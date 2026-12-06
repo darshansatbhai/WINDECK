@@ -436,7 +436,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.notifications_rounded,
                 iconColor: Wd.accent,
                 title: 'Notifications',
-                subtitle: 'Connection and file alerts',
+                subtitle: 'Pairing, connection and file alerts',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -1128,31 +1128,48 @@ class _SettingsNotificationsScreenState
     return _SubScreen(
       title: 'Notifications',
       children: [
-        const _SectionLabel('Device events'),
+        Padding(
+          padding: const EdgeInsets.only(left: 6, bottom: 4, top: 8),
+          child: Text(
+            'WinDeck sends these alerts from this phone. The Windows app has its own switches for the toasts it shows on your PC.',
+            style: TextStyle(color: Wd.fgA(0.45), fontSize: 12, height: 1.5),
+          ),
+        ),
+        const _SectionLabel('Connection'),
         _Group(children: [
           _SwitchRow(
             title: 'Device Connected',
-            subtitle: 'Alert when a phone pairs successfully',
+            subtitle: 'Alert when this phone pairs with your PC',
             value: _onConnect,
             onChanged: (v) => _handleToggle(
                 'notif_connect', v, (n) => setState(() => _onConnect = n)),
           ),
           _SwitchRow(
             title: 'Device Disconnected',
-            subtitle: 'Alert when a paired phone disconnects',
+            subtitle: 'Alert when the link to your PC drops',
             value: _onDisconnect,
             onChanged: (v) => _handleToggle(
                 'notif_disconnect', v, (n) => setState(() => _onDisconnect = n)),
           ),
         ]),
-        const _SectionLabel('File events'),
+        const _SectionLabel('Files'),
         _Group(children: [
           _SwitchRow(
             title: 'File Received',
-            subtitle: 'Alert when a file arrives from your phone',
+            subtitle: 'Alert when a file arrives from your PC',
             value: _onFile,
             onChanged: (v) =>
                 _handleToggle('notif_file', v, (n) => setState(() => _onFile = n)),
+          ),
+        ]),
+        const _SectionLabel('System'),
+        _Group(children: [
+          _Row(
+            icon: Icons.settings_rounded,
+            iconColor: Wd.fgA(0.6),
+            title: 'System notification settings',
+            subtitle: 'Blocked alerts, sound and importance',
+            onTap: () => openAppSettings(),
           ),
         ]),
       ],
@@ -1351,11 +1368,125 @@ class _LegalSection extends StatelessWidget {
 class SettingsAboutScreen extends StatelessWidget {
   const SettingsAboutScreen({super.key});
 
-  Future<void> _openUrl(String url) async {
+  static const String _website = 'https://www.daarshannexaa.in';
+  static const String _github = 'https://github.com/darshansatbhai';
+  static const String _repo = 'https://github.com/darshansatbhai/WINDECK';
+  static const String _releases =
+      'https://github.com/darshansatbhai/WINDECK/releases';
+  static const String _issues =
+      'https://github.com/darshansatbhai/WINDECK/issues/new/choose';
+  static const String _license =
+      'https://github.com/darshansatbhai/WINDECK/blob/master/LICENSE';
+  static const String _instagram = 'https://www.instagram.com/darshannn.0801';
+  static const String _linkedin = 'https://www.linkedin.com/in/darshan-satbhai';
+  static const String _email = 'mailto:darshan.satbhai@gmail.com';
+  static const String _phonedeck = 'https://phonedeck.io';
+
+  /// Opens a link outside the app. `canLaunchUrl` is deliberately not used as a
+  /// gate: on Android 11+ it can report false for https even when a browser is
+  /// installed, which made rows look dead. Retry with the platform default and
+  /// finally tell the user instead of failing silently.
+  Future<void> _open(BuildContext context, String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
     }
+    if (!opened) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.platformDefault);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open $url')),
+      );
+    }
+  }
+
+  Widget _header() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Wd.accent.withValues(alpha: Wd.isLight ? 0.12 : 0.16),
+            Colors.transparent,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Wd.accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [Wd.accent, Wd.accentSoft]),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Center(
+              child: Text(
+                'W',
+                style: TextStyle(
+                  color: Wd.onAccent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'WinDeck',
+                  style: TextStyle(
+                    color: Wd.fg,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Use your phone as a Windows stream deck.\nBuilt by Darshan Satbhai.',
+                  style: TextStyle(
+                    color: Wd.fgA(0.55),
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: Wd.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Wd.accent.withValues(alpha: 0.3)),
+            ),
+            child: Text(
+              'v${Globals.appVersion}',
+              style: TextStyle(
+                color: Wd.accent,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1363,272 +1494,135 @@ class SettingsAboutScreen extends StatelessWidget {
     return _SubScreen(
       title: 'About & Credits',
       children: [
-        // Developer card
-        Container(
-          padding: const EdgeInsets.all(16),
-          margin: const EdgeInsets.only(bottom: 14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Wd.accent.withValues(alpha: Wd.isLight ? 0.12 : 0.15),
-                Colors.transparent,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Wd.accent.withValues(alpha: 0.25)),
+        _header(),
+        const _SectionLabel('Developer'),
+        _Group(children: [
+          _Row(
+            icon: Icons.person_rounded,
+            iconColor: Wd.accent,
+            title: 'Darshan Satbhai',
+            subtitle: 'Flutter & React developer · Prompt engineer',
+            showChevron: false,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'DEVELOPER',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: Wd.accent,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Wd.accent, Wd.accentSoft],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'DS',
-                        style: TextStyle(
-                          color: Wd.onAccent,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Darshan Satbhai',
-                          style: TextStyle(
-                            color: Wd.fg,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                        Text(
-                          'Flutter & React Developer\nPrompt Engineer & AI Specialist',
-                          style: TextStyle(
-                            color: Wd.fgA(0.5),
-                            fontSize: 12,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _SocialBtn(
-                    icon: Icons.language_rounded,
-                    label: 'Portfolio',
-                    color: Wd.accent,
-                    onTap: () => _openUrl('https://www.daarshannexaa.in/'),
-                  ),
-                  _SocialBtn(
-                    icon: Icons.code_rounded,
-                    label: 'GitHub',
-                    color: Wd.fgA(0.7),
-                    onTap: () => _openUrl('https://github.com/satbhai444'),
-                  ),
-                  _SocialBtn(
-                    icon: Icons.camera_alt_rounded,
-                    label: 'Instagram',
-                    color: Wd.pink,
-                    onTap: () =>
-                        _openUrl('https://www.instagram.com/darshannn.0801'),
-                  ),
-                  _SocialBtn(
-                    icon: Icons.work_rounded,
-                    label: 'LinkedIn',
-                    color: Wd.blue,
-                    onTap: () =>
-                        _openUrl('https://linkedin.com/in/darshan-satbhai'),
-                  ),
-                ],
-              ),
-            ],
+          _Row(
+            icon: Icons.language_rounded,
+            iconColor: Wd.blue,
+            title: 'Website & portfolio',
+            subtitle: 'daarshannexaa.in',
+            onTap: () => _open(context, _website),
           ),
-        ),
-
-        // Inspiration
+          _Row(
+            icon: Icons.mail_rounded,
+            iconColor: Wd.orange,
+            title: 'Email',
+            subtitle: 'darshan.satbhai@gmail.com',
+            onTap: () => _open(context, _email),
+          ),
+          _Row(
+            icon: Icons.code_rounded,
+            iconColor: Wd.fgA(0.7),
+            title: 'GitHub',
+            subtitle: '@darshansatbhai',
+            onTap: () => _open(context, _github),
+          ),
+          _Row(
+            icon: Icons.work_rounded,
+            iconColor: Wd.blue,
+            title: 'LinkedIn',
+            subtitle: 'in/darshan-satbhai',
+            onTap: () => _open(context, _linkedin),
+          ),
+          _Row(
+            icon: Icons.camera_alt_rounded,
+            iconColor: Wd.pink,
+            title: 'Instagram',
+            subtitle: '@darshannn.0801',
+            onTap: () => _open(context, _instagram),
+          ),
+        ]),
+        const _SectionLabel('WinDeck'),
+        _Group(children: [
+          _Row(
+            icon: Icons.folder_copy_rounded,
+            iconColor: Wd.accent,
+            title: 'Source code',
+            subtitle: 'github.com/darshansatbhai/WINDECK',
+            onTap: () => _open(context, _repo),
+          ),
+          _Row(
+            icon: Icons.system_update_rounded,
+            iconColor: Wd.green,
+            title: 'Releases & changelog',
+            subtitle: 'Download the latest PC and Android builds',
+            onTap: () => _open(context, _releases),
+          ),
+          _Row(
+            icon: Icons.bug_report_rounded,
+            iconColor: Wd.amber,
+            title: 'Report an issue',
+            subtitle: 'Bugs and feature requests',
+            onTap: () => _open(context, _issues),
+          ),
+          _Row(
+            icon: Icons.gavel_rounded,
+            iconColor: Wd.fgA(0.5),
+            title: 'MIT License',
+            subtitle: 'Open source, free to use',
+            onTap: () => _open(context, _license),
+          ),
+          _Row(
+            icon: Icons.auto_awesome_rounded,
+            iconColor: Wd.teal,
+            title: 'Inspired by PhoneDeck',
+            subtitle: 'phonedeck.io',
+            onTap: () => _open(context, _phonedeck),
+          ),
+        ]),
+        const _SectionLabel('Built with'),
         Container(
           padding: const EdgeInsets.all(14),
-          margin: const EdgeInsets.only(bottom: 10),
-          decoration: Wd.glass(radius: 16, bloom: 0.05),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          decoration: Wd.glass(radius: 20, bloom: 0.08),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Text(
-                'INSPIRATION',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: Wd.fgA(0.38),
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'WinDeck draws inspiration from PhoneDeck — a fantastic web-based tool that lets you use your phone as a stream deck. We love what they built.\n\nWinDeck takes a different approach: it runs fully offline, is open for customization, and targets Windows-native control rather than a browser-based experience.',
-                style: TextStyle(
-                  color: Wd.fgA(0.55),
-                  fontSize: 12,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 10),
-              GestureDetector(
-                onTap: () => _openUrl('https://phonedeck.io'),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.open_in_new_rounded, color: Wd.accent, size: 14),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Visit phonedeck.io',
-                      style: TextStyle(
-                        color: Wd.accent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _TechChip(
+                  label: 'Flutter',
+                  icon: Icons.phone_android_rounded,
+                  color: Wd.accent),
+              _TechChip(
+                  label: 'Electron',
+                  icon: Icons.desktop_windows_rounded,
+                  color: Wd.blue),
+              _TechChip(
+                  label: 'Socket.IO',
+                  icon: Icons.bolt_rounded,
+                  color: Wd.amber),
+              _TechChip(
+                  label: 'Express.js',
+                  icon: Icons.cloud_rounded,
+                  color: Wd.green),
+              _TechChip(
+                  label: 'Tailwind CSS',
+                  icon: Icons.style_rounded,
+                  color: Wd.teal),
+              _TechChip(
+                  label: 'Multer',
+                  icon: Icons.upload_rounded,
+                  color: Wd.orange),
             ],
           ),
         ),
-
-        // Built with
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: Wd.glass(radius: 16, bloom: 0.05),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'BUILT WITH',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: Wd.fgA(0.38),
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _TechChip(
-                      label: 'Flutter',
-                      icon: Icons.phone_android_rounded,
-                      color: Wd.accent),
-                  _TechChip(
-                      label: 'Electron',
-                      icon: Icons.desktop_windows_rounded,
-                      color: Wd.blue),
-                  _TechChip(
-                      label: 'Socket.IO',
-                      icon: Icons.bolt_rounded,
-                      color: Wd.amber),
-                  _TechChip(
-                      label: 'Express.js',
-                      icon: Icons.cloud_rounded,
-                      color: Wd.green),
-                  _TechChip(
-                      label: 'Tailwind CSS',
-                      icon: Icons.style_rounded,
-                      color: Wd.teal),
-                  _TechChip(
-                      label: 'Multer',
-                      icon: Icons.upload_rounded,
-                      color: Wd.orange),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         Center(
           child: Text(
-            'WinDeck v${Globals.appVersion} · © 2026 Darshan Satbhai',
-            style: TextStyle(color: Wd.fgA(0.25), fontSize: 11),
+            'WinDeck v${Globals.appVersion} · © 2026 Darshan Satbhai\nMade with ❤️ for Windows',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Wd.fgA(0.25), fontSize: 11, height: 1.6),
           ),
         ),
         const SizedBox(height: 24),
       ],
-    );
-  }
-}
-
-class _SocialBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  const _SocialBtn({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.25)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 14),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

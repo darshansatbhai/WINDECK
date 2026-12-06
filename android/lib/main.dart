@@ -12,6 +12,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'globals.dart';
 import 'services/update_service.dart';
 import 'services/dynamic_island_service.dart';
+import 'services/notification_service.dart';
 import 'services/haptics.dart';
 import 'theme/windeck_theme.dart';
 import 'theme/theme_controller.dart';
@@ -78,6 +79,7 @@ class _WinDeckAppState extends State<WinDeckApp> with WidgetsBindingObserver {
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await NotificationService.instance.init();
       await _requestNotificationPermission();
       _checkForUpdate();
     });

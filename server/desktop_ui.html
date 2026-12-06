@@ -938,7 +938,8 @@
                 <!-- NOTIFICATIONS -->
                 <div class="glass-panel p-6 rounded-3xl border border-white/5">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-[#0a84ff] mb-2">Notifications</h3>
-                    <p class="text-xs text-white/40 mb-4">Windows toast notifications for device events.</p>
+                    <p class="text-xs text-white/40 mb-4">Choose which events show a Windows toast on this
+                        PC. The Android app has its own notification switches under Settings → Notifications.</p>
                     <div class="space-y-3">
                         <label
                             class="flex items-center justify-between p-3 bg-white/5 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
@@ -1328,7 +1329,7 @@
                 getHostname: function () { return 'DESKTOP-PC'; },
                 getLocalIPs: function () { return ['192.168.1.42']; },
                 selectFile: async function () { return null; },
-                getAppVersion: async function () { return '2.6.0'; },
+                getAppVersion: async function () { return '2.6.1'; },
                 getPathForFile: function () { return ''; }
             };
         }
@@ -1568,6 +1569,23 @@
         }
 
 
+        function notifEnabled(key, fallback) {
+            const saved = localStorage.getItem('windeck_notif_' + key);
+            return saved === null ? fallback : saved === 'true';
+        }
+
+        // Real Windows toast through the renderer Notification API; main.js sets
+        // the AppUserModelID in app.on('ready'). Does nothing if Windows blocks it.
+        function showToast(title, body) {
+            try {
+                if (typeof Notification === 'undefined') return;
+                if (Notification.permission === 'default') { Notification.requestPermission(); return; }
+                if (Notification.permission !== 'granted') return;
+                new Notification(title, { body: body, icon: 'icon.png' });
+            } catch (e) { /* notifications are best-effort */ }
+        }
+
+
         // Override the connection status to use local storage name
         const originalStatusHandler = (event, status) => { /* handled by replacing the ipc listener body below */ };
 
@@ -1604,6 +1622,12 @@
             }
         });
 
+        ipcRenderer.on('file-received', (event, data) => {
+            if (!notifEnabled('notif-file', false)) return;
+            const name = (data && data.filename) ? data.filename : 'File';
+            showToast('File received', name + ' was saved to your Downloads folder.');
+        });
+
         ipcRenderer.on('otp-update', (event, otpData) => {
             let otpStr = typeof otpData === 'string' ? otpData : (otpData.otp || otpData);
             const otpChars = document.querySelectorAll(".otp-char");
@@ -1628,6 +1652,16 @@
         });
 
         ipcRenderer.on('connection-status', (event, status) => {
+            const isConnected = status.connected === true;
+            const isStandby = status.connected === 'standby';
+            const deviceLabel = status.deviceName || 'Your phone';
+            if (isConnected && window._lastConnectedState === false && notifEnabled('notif-connect', true)) {
+                showToast('Phone connected', deviceLabel + ' is paired with WinDeck.');
+            } else if (!isConnected && !isStandby && window._lastConnectedState === true && notifEnabled('notif-disconnect', true)) {
+                showToast('Phone disconnected', 'The paired phone dropped off the network.');
+            }
+            if (!isStandby) window._lastConnectedState = isConnected;
+
             const info = document.getElementById('connection-info');
             const btnDis = document.getElementById('btn-disconnect');
             const btnCancel = document.getElementById('btn-cancel-room');
