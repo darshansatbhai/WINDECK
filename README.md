@@ -6,21 +6,21 @@
   <p><b>A powerful wireless control suite that transforms your Android phone into a remote control for your Windows PC.</b></p>
   
   <p>
-    <a href="https://github.com/Satbhai444/WINDECK/releases/latest" style="text-decoration:none;"><img src="https://img.shields.io/github/v/release/Satbhai444/WINDECK?style=flat-square&color=6f42c1" alt="GitHub Release"></a>
-    <a href="https://github.com/Satbhai444/WINDECK/stargazers" style="text-decoration:none;"><img src="https://img.shields.io/github/stars/Satbhai444/WINDECK?style=flat-square&color=e3b341" alt="GitHub Stars"></a>
-    <a href="LICENSE" style="text-decoration:none;"><img src="https://img.shields.io/github/license/Satbhai444/WINDECK?style=flat-square&color=28a745" alt="License"></a>
+    <a href="https://github.com/darshansatbhai/WINDECK/releases/latest" style="text-decoration:none;"><img src="https://img.shields.io/github/v/release/darshansatbhai/WINDECK?style=flat-square&color=6f42c1" alt="GitHub Release"></a>
+    <a href="https://github.com/darshansatbhai/WINDECK/stargazers" style="text-decoration:none;"><img src="https://img.shields.io/github/stars/darshansatbhai/WINDECK?style=flat-square&color=e3b341" alt="GitHub Stars"></a>
+    <a href="LICENSE" style="text-decoration:none;"><img src="https://img.shields.io/github/license/darshansatbhai/WINDECK?style=flat-square&color=28a745" alt="License"></a>
     <a href="https://website-fawn-nine-99.vercel.app/" style="text-decoration:none;"><img src="https://img.shields.io/badge/Website-Live-brightgreen?style=flat-square" alt="Website"></a>
   </p>
   
   <table style="margin: 0 auto; border-collapse: collapse; border: none;">
     <tr>
       <td align="center" style="padding: 15px; border: none;">
-        <a href="https://github.com/Satbhai444/WINDECK/releases/latest" style="text-decoration:none;">
+        <a href="https://github.com/darshansatbhai/WINDECK/releases/latest" style="text-decoration:none;">
           <img src="https://img.shields.io/badge/Download_for_PC-Windows-blue?style=for-the-badge&logo=windows" alt="Download for PC" width="200" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
         </a>
       </td>
       <td align="center" style="padding: 15px; border: none;">
-        <a href="https://github.com/Satbhai444/WINDECK/releases/latest" style="text-decoration:none;">
+        <a href="https://github.com/darshansatbhai/WINDECK/releases/latest" style="text-decoration:none;">
           <img src="https://img.shields.io/badge/Download_for_Mobile-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download for Mobile" width="200" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
         </a>
       </td>
@@ -122,8 +122,8 @@ WinDeck delivers a seamless, premium remote control experience by leveraging a h
 <summary><b>Security & Performance</b></summary>
 <br>
 
-- **Encrypted Connection** — AES-256-CBC encrypted communication.
-- **OTP Authentication** — Secure device pairing using a 6-digit code.
+- **Encrypted transport** — Socket.IO payloads are sealed with AES-256-CBC using a key derived from the pairing code, so commands and clipboard text are not readable in plain text on the LAN. This is per-message encryption, not authenticated encryption; [SECURITY.md](.github/SECURITY.md) states exactly what it does and does not protect.
+- **Pairing code** — A 6-digit code shown on the PC is required before any command is accepted, with a lockout after repeated wrong guesses.
 - **OTA Updates** — Auto-update directly via GitHub Releases.
 
 </details>
@@ -139,9 +139,9 @@ WinDeck delivers a seamless, premium remote control experience by leveraging a h
 
 ### Quick Start
 
-1. **Download** the latest release from the [GitHub Releases Page](https://github.com/Satbhai444/WINDECK/releases/latest).
-   - Install `WinDeck_Server_Setup_x.x.x.exe` on your PC.
-   - Install `windeck-vx.x.x.apk` on your phone.
+1. **Download** the latest release from the [GitHub Releases Page](https://github.com/darshansatbhai/WINDECK/releases/latest).
+   - Install `WinDeck-Server-Setup-<version>.exe` on your PC.
+   - Install `WinDeck-Android-<version>.apk` on your phone.
 2. **Start the PC Server**
    - Launch WinDeck on your PC and click **Create a Room**.
 3. **Connect the App**
@@ -178,7 +178,7 @@ Join the community for updates, discussions, and help!
   <table style="margin: 0 auto; border-collapse: collapse; border: none;">
     <tr>
       <td align="center" style="padding: 15px; border: none;">
-        <a href="https://github.com/Satbhai444/WINDECK/issues" style="text-decoration:none;"><img src="https://img.shields.io/badge/GitHub-Issues-181717?style=for-the-badge&logo=github" alt="GitHub Issues" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
+        <a href="https://github.com/darshansatbhai/WINDECK/issues" style="text-decoration:none;"><img src="https://img.shields.io/badge/GitHub-Issues-181717?style=for-the-badge&logo=github" alt="GitHub Issues" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
       </td>
       <td align="center" style="padding: 15px; border: none;">
         <a href="mailto:darshan.satbhai@gmail.com" style="text-decoration:none;"><img src="https://img.shields.io/badge/Email-Support-D14836?style=for-the-badge&logo=gmail" alt="Email Support" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
@@ -197,7 +197,7 @@ If WinDeck has been useful to you, consider supporting its development and conne
   <table style="margin: 0 auto; border-collapse: collapse; border: none;">
     <tr>
       <td align="center" style="padding: 15px; border: none;">
-        <a href="https://website-fawn-nine-99.vercel.app/" style="text-decoration:none;"><img src="https://img.shields.io/badge/Portfolio-darshansatbhai.in-blue?style=for-the-badge&logo=google-chrome" alt="Portfolio" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
+        <a href="https://github.com/darshansatbhai/WINDECK" style="text-decoration:none;"><img src="https://img.shields.io/badge/GitHub-darshansatbhai-181717?style=for-the-badge&logo=github" alt="GitHub" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
       </td>
       <td align="center" style="padding: 15px; border: none;">
         <a href="https://www.linkedin.com/in/darshan-satbhai-212600423" style="text-decoration:none;"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"/></a>
@@ -216,8 +216,8 @@ If WinDeck has been useful to you, consider supporting its development and conne
 A huge thank you to everyone who has helped improve WinDeck! 
 
 <div align="center">
-  <a href="https://github.com/Satbhai444/WINDECK/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Satbhai444/WINDECK" alt="Contributors" />
+  <a href="https://github.com/darshansatbhai/WINDECK/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=darshansatbhai/WINDECK" alt="Contributors" />
   </a>
 </div>
 
