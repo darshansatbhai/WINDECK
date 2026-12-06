@@ -91,6 +91,95 @@
         .view-section.active {
             display: flex;
         }
+
+        /* ===================== LIGHT THEME ===================== */
+        html[data-theme="light"] body {
+            background-color: #eef0f3;
+            background-image:
+                radial-gradient(48% 36% at 10% 0%, rgba(10, 132, 255, 0.10), transparent 62%),
+                radial-gradient(40% 32% at 92% 4%, rgba(10, 132, 255, 0.06), transparent 64%);
+            color: #0b0b0c;
+        }
+
+        html[data-theme="light"] .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(11, 11, 12, 0.07);
+            box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* text ramp — keep white text when it sits on a blue/accent surface */
+        html[data-theme="light"] .text-white:not(.bg-\[\#0a84ff\]) { color: #0b0b0c; }
+        html[data-theme="light"] .text-white\/90 { color: rgba(11, 11, 12, 0.92); }
+        html[data-theme="light"] .text-white\/80 { color: rgba(11, 11, 12, 0.84); }
+        html[data-theme="light"] .text-white\/70 { color: rgba(11, 11, 12, 0.72); }
+        html[data-theme="light"] .text-white\/60 { color: rgba(11, 11, 12, 0.66); }
+        html[data-theme="light"] .text-white\/50 { color: rgba(11, 11, 12, 0.58); }
+        html[data-theme="light"] .text-white\/45 { color: rgba(11, 11, 12, 0.62); }
+        html[data-theme="light"] .text-white\/40 { color: rgba(11, 11, 12, 0.56); }
+        html[data-theme="light"] .text-white\/35 { color: rgba(11, 11, 12, 0.5); }
+        html[data-theme="light"] .text-white\/30 { color: rgba(11, 11, 12, 0.42); }
+        html[data-theme="light"] .text-white\/25 { color: rgba(11, 11, 12, 0.38); }
+        html[data-theme="light"] .text-white\/20 { color: rgba(11, 11, 12, 0.32); }
+        html[data-theme="light"] .text-white\/10 { color: rgba(11, 11, 12, 0.25); }
+
+        /* surfaces */
+        html[data-theme="light"] .bg-white\/5,
+        html[data-theme="light"] .bg-white\/10,
+        html[data-theme="light"] .bg-white\/\[0\.01\],
+        html[data-theme="light"] .bg-white\/\[0\.02\],
+        html[data-theme="light"] .bg-white\/\[0\.03\],
+        html[data-theme="light"] .bg-white\/\[0\.04\] {
+            background-color: rgba(11, 11, 12, 0.05);
+        }
+
+        html[data-theme="light"] .hover\:bg-white\/10:hover,
+        html[data-theme="light"] .hover\:bg-white\/5:hover {
+            background-color: rgba(11, 11, 12, 0.09);
+        }
+
+        html[data-theme="light"] .hover\:text-white:hover { color: #0b0b0c; }
+
+        html[data-theme="light"] .border-white\/5,
+        html[data-theme="light"] .border-white\/10,
+        html[data-theme="light"] .border-white\/15,
+        html[data-theme="light"] .border-white\/20,
+        html[data-theme="light"] .border-white\/\[0\.06\],
+        html[data-theme="light"] .border-white\/\[0\.07\] {
+            border-color: rgba(11, 11, 12, 0.10);
+        }
+
+        html[data-theme="light"] .bg-black\/30,
+        html[data-theme="light"] .bg-black\/50 {
+            background-color: rgba(255, 255, 255, 0.85);
+        }
+
+        html[data-theme="light"] input { color: #0b0b0c; }
+        html[data-theme="light"] input::placeholder { color: rgba(11, 11, 12, 0.35); }
+        html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(11, 11, 12, 0.16); }
+
+        /* the phone preview stays a dark device in both themes */
+        html[data-theme="light"] [data-keep-dark] .text-white,
+        html[data-theme="light"] [data-keep-dark] .text-white\/90,
+        html[data-theme="light"] [data-keep-dark] .text-white\/80 { color: #ffffff; }
+        html[data-theme="light"] [data-keep-dark] .text-white\/10 { color: rgba(255, 255, 255, 0.22); }
+        html[data-theme="light"] [data-keep-dark] .bg-white\/10 { background-color: rgba(255, 255, 255, 0.10); }
+        html[data-theme="light"] [data-keep-dark] .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+        html[data-theme="light"] [data-keep-dark] .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
+
+        /* accent buttons keep white labels */
+        html[data-theme="light"] .bg-\[\#0a84ff\] { color: #ffffff; }
+
+        /* theme chooser */
+        html[data-theme] .theme-choice.is-active,
+        html[data-theme] .theme-choice.is-active span {
+            color: #0a84ff !important;
+        }
+
+        html[data-theme] .theme-choice.is-active {
+            border-color: rgba(10, 132, 255, 0.5) !important;
+            background-color: rgba(10, 132, 255, 0.12) !important;
+        }
     </style>
 </head>
 
@@ -123,51 +212,8 @@
     </div>
 
     <div class="flex-1 flex overflow-hidden">
-        <!-- Sidebar Navigation -->
-        <div
-            class="w-16 sm:w-48 border-r border-white/5 bg-white/[0.01] flex flex-col py-6 items-center sm:items-start no-drag">
-            <div class="flex flex-col w-full px-2 gap-2">
-                <button onclick="showView('view-dashboard')" id="nav-dashboard"
-                    class="nav-btn w-full flex items-center justify-center sm:justify-start gap-3 p-3 rounded-xl bg-[#0a84ff]/10 text-[#0a84ff] font-medium transition-all">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span class="hidden sm:block text-sm">Dashboard</span>
-                </button>
-                <button onclick="showView('view-editor')" id="nav-editor"
-                    class="nav-btn w-full flex items-center justify-center sm:justify-start gap-3 p-3 rounded-xl text-white/40 hover:text-white hover:bg-white/5 font-medium transition-all">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 20h9"></path>
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                    </svg>
-                    <span class="hidden sm:block text-sm">Editor</span>
-                </button>
-                <button onclick="showSettings()" id="nav-settings"
-                    class="nav-btn w-full flex items-center justify-center sm:justify-start gap-3 p-3 rounded-xl text-white/40 hover:text-white hover:bg-white/5 font-medium transition-all">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path
-                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-                        </path>
-                    </svg>
-                    <span class="hidden sm:block text-sm">Settings</span>
-                </button>
-            </div>
-
-            <!-- Version Info -->
-            <div class="mt-auto mb-4 px-2 w-full">
-                <div class="text-center sm:text-left sm:pl-3">
-                    <span class="text-[10px] text-white/30 font-bold uppercase tracking-widest block">Version</span>
-                    <span class="text-[11px] text-white/50 font-medium app-version-str">v2.5.0</span>
-                </div>
-            </div>
-        </div>
-
         <!-- Main Content Area -->
-        <div class="flex-1 overflow-y-auto no-drag p-6 sm:p-10">
+        <div class="flex-1 overflow-y-auto no-drag px-6 py-5 sm:px-8 pb-24">
 
             <!-- Room Creation View -->
             <div id="view-create-room" class="view-section h-full flex-col items-center justify-center">
@@ -197,170 +243,298 @@
             </div>
 
             <!-- Dashboard View -->
-            <div id="view-dashboard" class="view-section flex-col gap-6">
-                <h1 class="text-2xl font-bold text-white mb-2">Dashboard</h1>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-5xl">
-
-                    <!-- Connection Card -->
+            <div id="view-dashboard" class="view-section flex-col gap-4 w-full max-w-[1020px]">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <h1 class="text-[22px] font-bold text-white leading-tight tracking-tight">Dashboard</h1>
+                        <p class="text-[11px] text-white/40 mt-0.5">Pair your phone, send files and control playback.</p>
+                    </div>
                     <div
-                        class="glass-panel rounded-3xl p-6 flex flex-col  border-white/10">
-                        <div class="flex justify-between items-center mb-6">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0a84ff]">Pairing Info</h3>
-                            <div
-                                class="flex items-center gap-2 text-[10px] font-bold bg-[#0a84ff]/10 text-[#0a84ff] px-2 py-1 rounded-full border border-[#0a84ff]/20">
-                                <span class="pulse-dot w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                                SERVER ONLINE
-                            </div>
-                        </div>
-
-                          <div class="flex flex-col items-center justify-center py-4 mb-2">
-                              <div id="qr-container" class="hidden mb-4 p-2 bg-white rounded-lg shadow-lg">
-                                  <img id="qr-display" class="w-32 h-32" />
-                              </div>
-                              <span class="text-[10px] uppercase tracking-widest text-white/40 font-bold block mb-2">Pairing Code</span>
-                              <div class="relative">
-                                  <div class="absolute inset-0 bg-[#0a84ff] opacity-20 blur-2xl rounded-full"></div>
-                                  <div id="otp-display" class="relative z-10 flex gap-2 justify-center">
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                        <div class="w-4"></div>
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                        <div class="w-12 h-16 bg-white/10 border border-white/20 rounded-lg flex items-center justify-center text-4xl font-bold mono text-white shadow-inner otp-char">-</div>
-                                    </div>
-                              </div>
-                          </div>
+                        class="flex items-center gap-2 text-[10px] font-bold bg-[#0a84ff]/10 text-[#0a84ff] px-2.5 py-1.5 rounded-full border border-[#0a84ff]/20">
+                        <span class="pulse-dot w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                        SERVER ONLINE
                     </div>
+                </div>
 
-                    <!-- Side Panel -->
-                    <div class="flex flex-col">
-                        <div
-                            class="flex items-center justify-between bg-white/5 border border-white/5 rounded-xl p-3 mb-6">
-                            <span class="text-xs text-white/50">Manual Room ID</span>
-                            <span id="encoded-room-id" class="text-sm font-bold mono text-white">---</span>
-                        </div>
-                        <div class="flex flex-col items-center justify-center bg-white/5 border border-white/5 rounded-xl p-4 mb-6">
-                            <span class="text-xs text-white/50 mb-2">Scan QR to Connect</span>
-                            <img id="qr-code-img" src="" style="width: 150px; height: 150px; display: none; border-radius: 12px;" />
-                        </div>
+                <div class="grid grid-cols-1 md:grid-cols-[1.05fr_1fr] gap-4 items-start">
 
-                        <div class="mt-auto border-t border-white/5 pt-4">
+                    <!-- ============ LEFT COLUMN ============ -->
+                    <div class="flex flex-col gap-4">
+
+                        <!-- Pairing: single QR + code -->
+                        <div class="glass-panel rounded-3xl p-5">
                             <div class="flex items-center justify-between mb-4">
-                                <span class="text-xs text-white/40 uppercase tracking-widest font-bold">Status</span>
-                                <span id="connection-info" class="text-sm font-medium text-white/70">Waiting for
-                                    device...</span>
+                                <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0a84ff]">Pairing Info
+                                </h3>
+                                <span id="encoded-room-id"
+                                    class="text-[11px] font-bold mono text-white/50 tracking-wider">---</span>
                             </div>
-                            <div class="flex gap-2">
-                                <button id="btn-disconnect" onclick="disconnectDevice()"
-                                    class="hidden flex-1 items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold transition-all border border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20">
-                                    Disconnect Device
-                                </button>
-                                <button id="btn-cancel-room" onclick="cancelRoom()"
-                                    class="flex-1 items-center justify-center py-2.5 rounded-lg text-xs font-semibold transition-all border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white">
-                                    Stop Server
-                                </button>
+
+                            <div class="flex items-center gap-4">
+                                <div id="qr-container"
+                                    class="hidden shrink-0 p-2 bg-white rounded-2xl shadow-[0_10px_30px_-12px_rgba(0,0,0,0.9)]">
+                                    <img id="qr-display" class="w-[118px] h-[118px] block" alt="Pairing QR code" />
+                                </div>
+                                <div class="min-w-0">
+                                    <span
+                                        class="text-[9px] uppercase tracking-[0.18em] text-white/40 font-bold block mb-2">Pairing
+                                        Code</span>
+                                    <div id="otp-display" class="flex gap-1.5">
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                        <div class="w-1.5"></div>
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                        <div
+                                            class="w-9 h-12 bg-white/10 border border-white/15 rounded-lg flex items-center justify-center text-2xl font-bold mono text-white otp-char">
+                                            -</div>
+                                    </div>
+                                    <p class="text-[10px] text-white/35 mt-2.5 leading-snug max-w-[210px]">Scan this QR in
+                                        the WinDeck app, or type the code under Manual Room ID.</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- PC to Phone DropZone & Device Info -->
-                    <div class="flex flex-col gap-6">
-
-                        <!-- PC to Phone DropZone -->
-                        <div class="glass-panel rounded-3xl p-5 flex flex-col items-center justify-center border border-white/5 border-dashed bg-white/[0.02] hover:bg-white/[0.05] transition-colors relative cursor-pointer"
-                            onclick="document.getElementById('pc-file-input').click()">
+                        <!-- Send to phone: compact row -->
+                        <div class="glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 border border-dashed border-white/10 cursor-pointer hover:bg-white/[0.04] transition-colors"
+                            onclick="document.getElementById('pc-file-input').click()" id="send-to-phone-card">
                             <input type="file" id="pc-file-input" class="hidden" onchange="handlePcFileSelect(event)">
                             <div
-                                class="w-12 h-12 rounded-full bg-[#0a84ff]/10 text-[#0a84ff] flex items-center justify-center mb-3">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                class="w-9 h-9 rounded-xl bg-[#0a84ff]/10 text-[#0a84ff] flex items-center justify-center shrink-0">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="17 8 12 3 7 8"></polyline>
                                     <line x1="12" y1="3" x2="12" y2="15"></line>
                                 </svg>
                             </div>
-                            <h3 class="text-sm font-bold text-white mb-1">Send to Phone</h3>
-                            <p class="text-[10px] text-white/40 uppercase tracking-widest text-center">Click or drop
-                                file here</p>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[13px] font-semibold text-white leading-tight">Send to Phone</div>
+                                <div class="text-[10px] text-white/40">Click or drop a file here</div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="text-white/25 shrink-0">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
                         </div>
 
-                        <!-- Device Info -->
-                        <div class="glass-panel rounded-3xl p-6 flex-1 flex flex-col">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-white/60 mb-6">Connected Device
-                            </h3>
-
-                            <div id="device-none"
-                                class="flex-1 flex flex-col items-center justify-center text-center opacity-70">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.5" class="mb-3 text-white/40">
-                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                                </svg>
-                                <p class="text-sm text-white">No device connected</p>
-                                <p class="text-xs text-white/50 mt-1">Waiting for pairing...</p>
-                                <div
-                                    class="mt-4 p-3 bg-[#0a84ff]/10 border border-[#0a84ff]/20 rounded-xl text-left max-w-[200px]">
-                                    <p class="text-[10px] font-bold text-white mb-1">Don't have the Phone app?</p>
-                                    <p class="text-[10px] text-white/60 mb-1.5">Download it from our official website to
-                                        connect:</p>
-                                    <a href="#"
-                                        onclick="window.electronAPI.openExternal('https://www.daarshannexaa.in'); return false;"
-                                        class="text-[11px] font-semibold text-[#0a84ff] hover:underline">daarshannexaa.in</a>
-                                </div>
+                        <!-- Connected device -->
+                        <div class="glass-panel rounded-3xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">Connected
+                                    Device</h3>
+                                <span id="connection-info" class="text-[11px] font-medium text-white/60">Waiting for
+                                    device...</span>
                             </div>
 
-                            <div id="device-active" class="hidden flex-1 flex-col">
-                                <div class="flex items-center gap-4 mb-6">
+                            <div id="device-none" class="flex items-center gap-3 py-1">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 shrink-0">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.6">
+                                        <rect x="5" y="2" width="14" height="20" rx="3"></rect>
+                                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[13px] text-white font-medium">No device connected</div>
+                                    <div class="text-[11px] text-white/40">Waiting for pairing...</div>
+                                </div>
+                                <a href="#" onclick="window.electronAPI.openExternal('https://www.daarshannexaa.in'); return false;"
+                                    class="ml-auto text-[10px] font-semibold text-[#0a84ff] hover:underline shrink-0">Get
+                                    app</a>
+                            </div>
+
+                            <div id="device-active" class="hidden flex-col">
+                                <div class="flex items-center gap-3">
                                     <div
-                                        class="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center border border-green-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981"
+                                        class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center border border-green-500/20 shrink-0">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981"
                                             stroke-width="2">
-                                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                            <rect x="5" y="2" width="14" height="20" rx="3"></rect>
                                             <line x1="12" y1="18" x2="12.01" y2="18"></line>
                                         </svg>
                                     </div>
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <div class="text-lg font-bold text-white" id="dev-name">Android Phone</div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <div class="text-[14px] font-bold text-white truncate" id="dev-name">Android
+                                                Phone</div>
                                             <button onclick="renameDevice()"
-                                                class="text-white/40 hover:text-white transition-colors"
+                                                class="text-white/30 hover:text-white transition-colors shrink-0"
                                                 title="Rename Device">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                                                     stroke="currentColor" stroke-width="2">
-                                                    <path
-                                                        d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
                                                     </path>
                                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z">
                                                     </path>
                                                 </svg>
                                             </button>
                                         </div>
-                                        <div class="text-xs text-green-400 font-medium flex items-center gap-1.5">
+                                        <div class="text-[11px] text-green-400 font-medium flex items-center gap-1.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Active Session
                                         </div>
                                     </div>
                                 </div>
-                                <div class="space-y-3 mt-auto border-t border-white/5 pt-4">
-                                    <div class="flex justify-between text-xs">
-                                        <span class="text-white/40">Protocol</span>
-                                        <span class="text-white/80 font-mono">TCP / WebSocket</span>
+                                <div class="grid grid-cols-2 gap-2 mt-3">
+                                    <div
+                                        class="flex items-center justify-between bg-white/[0.03] border border-white/5 rounded-lg px-2.5 py-1.5">
+                                        <span class="text-[10px] text-white/40">Protocol</span>
+                                        <span class="text-[10px] text-white/80 font-mono">TCP</span>
                                     </div>
-                                    <div class="flex justify-between text-xs">
-                                        <span class="text-white/40">Latency</span>
-                                        <span class="text-green-400 font-mono">&lt; 5ms</span>
+                                    <div
+                                        class="flex items-center justify-between bg-white/[0.03] border border-white/5 rounded-lg px-2.5 py-1.5">
+                                        <span class="text-[10px] text-white/40">Latency</span>
+                                        <span class="text-[10px] text-green-400 font-mono">&lt; 5ms</span>
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="flex gap-2 mt-3.5 pt-3 border-t border-white/5">
+                                <button id="btn-disconnect" onclick="disconnectDevice()"
+                                    class="hidden items-center justify-center gap-2 flex-1 py-2 rounded-lg text-[11px] font-semibold transition-all border border-red-500/25 bg-red-500/10 text-red-400 hover:bg-red-500/20">
+                                    Disconnect Device
+                                </button>
+                                <button id="btn-cancel-room" onclick="cancelRoom()"
+                                    class="flex-1 py-2 rounded-lg text-[11px] font-semibold transition-all border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white">
+                                    Stop Server
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ RIGHT COLUMN ============ -->
+                    <div class="flex flex-col gap-4">
+
+                        <!-- Now playing (music control) -->
+                        <div class="glass-panel rounded-3xl p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0a84ff]">Now
+                                    Playing</h3>
+                                <span id="np-source" class="text-[10px] text-white/35 truncate max-w-[120px]">—</span>
+                            </div>
+                            <div class="flex items-center gap-3.5">
+                                <div id="np-art"
+                                    class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white/25">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.8">
+                                        <path d="M9 18V5l12-2v13"></path>
+                                        <circle cx="6" cy="18" r="3"></circle>
+                                        <circle cx="18" cy="16" r="3"></circle>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div id="np-title" class="text-[13px] font-semibold text-white truncate">Nothing
+                                        playing</div>
+                                    <div id="np-artist" class="text-[11px] text-white/40 truncate mt-0.5">Start playback
+                                        on your PC</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2.5 mt-4">
+                                <button onclick="executeMedia('media-prev')"
+                                    class="w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white flex items-center justify-center transition-all"
+                                    title="Previous">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6 5h2v14H6zM20 5v14l-11-7z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="executeMedia('media-play-pause')"
+                                    class="w-12 h-12 rounded-full bg-[#0a84ff] text-white hover:bg-blue-500 flex items-center justify-center transition-all shadow-[0_8px_24px_-8px_rgba(10,132,255,0.8)]"
+                                    title="Play / Pause">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="executeMedia('media-next')"
+                                    class="w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white flex items-center justify-center transition-all"
+                                    title="Next">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M16 5h2v14h-2zM4 5v14l11-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
 
+                        <!-- Quick actions -->
+                        <div class="glass-panel rounded-3xl p-5">
+                            <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50 mb-3">Quick
+                                Actions</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="executeSystem('lock')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Lock</span>
+                                </button>
+                                <button onclick="executeSystem('screenshot')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path
+                                            d="M3 9a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.66-.9l.81-1.2A2 2 0 0 1 10.07 4h3.86a2 2 0 0 1 1.66.9l.81 1.2a2 2 0 0 0 1.66.9H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z">
+                                        </path>
+                                        <circle cx="12" cy="13" r="3"></circle>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Shot</span>
+                                </button>
+                                <button onclick="executeSystem('show-desktop')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <rect x="2" y="4" width="20" height="12" rx="2"></rect>
+                                        <path d="M8 20h8M12 16v4"></path>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Desktop</span>
+                                </button>
+                                <button onclick="executeSystem('mute')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M11 5 6 9H3v6h3l5 4V5z"></path>
+                                        <line x1="22" y1="9" x2="16" y2="15"></line>
+                                        <line x1="16" y1="9" x2="22" y2="15"></line>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Mute</span>
+                                </button>
+                                <button onclick="executeSystem('sleep')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M20.4 15.4A9 9 0 0 1 8.6 3.6 9 9 0 1 0 20.4 15.4z"></path>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Sleep</span>
+                                </button>
+                                <button onclick="executeSystem('screen-record')"
+                                    class="flex flex-col items-center gap-1.5 py-3 rounded-xl bg-white/[0.04] border border-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <circle cx="12" cy="12" r="3.5" fill="currentColor"></circle>
+                                    </svg>
+                                    <span class="text-[9px] font-semibold">Record</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Editor View -->
-            <div id="view-editor" class="view-section flex-col gap-4 max-w-5xl h-[calc(100vh-80px)]">
+            <div id="view-editor" class="view-section flex-col gap-4 w-full max-w-[1080px] h-full min-h-0 pb-20">
                 <div class="flex items-center justify-between shrink-0">
                     <h1 class="text-2xl font-bold text-white mb-2">Layout Editor</h1>
                     <button onclick="saveLayout()"
@@ -368,7 +542,7 @@
                         & Sync</button>
                 </div>
 
-                <div class="flex gap-6 h-full min-h-0 pb-4">
+                <div class="flex gap-4 flex-1 min-h-0">
                     <!-- Phone Preview Column -->
                     <div class="w-[300px] shrink-0 flex flex-col gap-4">
                         <div class="glass-panel p-4 rounded-3xl flex flex-col items-center shadow-lg h-full">
@@ -383,33 +557,28 @@
                                 </div>
                                 <button onclick="nextPage()" class="p-1 text-white/50 hover:text-white">&rarr;</button>
                             </div>
-                            <!-- Realistic Android Mock Phone Frame -->
-                            <div class="relative mx-auto mt-2">
-                                <!-- Side buttons (Volume & Power) -->
+                            <!-- Realistic phone mockup -->
+                            <div class="relative mx-auto mt-1 shrink-0 rounded-[3rem] p-[3px] bg-gradient-to-br from-[#9a9aa0] via-[#2a2a2e] to-[#9a9aa0] shadow-[0_28px_60px_-22px_rgba(0,0,0,0.95)]" style="height:clamp(320px,calc(100vh - 250px),470px);aspect-ratio:9/19.5"
+                                data-keep-dark>
                                 <div onclick="triggerMockVolume(true)" title="Volume Up"
-                                    class="absolute -left-1.5 top-24 w-1.5 h-12 bg-[#0b0b0c] rounded-l-md border-y border-l border-white/5 shadow-sm cursor-pointer hover:bg-[#3f3f46] transition-colors z-30">
+                                    class="absolute -left-[5px] top-28 w-[3px] h-10 rounded-l-md bg-[#4a4a4f] cursor-pointer hover:bg-[#6c6c72] transition-colors z-30">
                                 </div>
                                 <div onclick="triggerMockVolume(false)" title="Volume Down"
-                                    class="absolute -left-1.5 top-40 w-1.5 h-12 bg-[#0b0b0c] rounded-l-md border-y border-l border-white/5 shadow-sm cursor-pointer hover:bg-[#3f3f46] transition-colors z-30">
+                                    class="absolute -left-[5px] top-[10.5rem] w-[3px] h-10 rounded-l-md bg-[#4a4a4f] cursor-pointer hover:bg-[#6c6c72] transition-colors z-30">
                                 </div>
                                 <div onclick="toggleMockPhoneScreen()" title="Power / Lock"
-                                    class="absolute -right-1.5 top-32 w-1.5 h-16 bg-[#0b0b0c] rounded-r-md border-y border-r border-white/5 shadow-sm cursor-pointer hover:bg-[#3f3f46] transition-colors z-30">
+                                    class="absolute -right-[5px] top-36 w-[3px] h-12 rounded-r-md bg-[#4a4a4f] cursor-pointer hover:bg-[#6c6c72] transition-colors z-30">
                                 </div>
 
-                                <!-- Main Phone Body -->
-                                <div
-                                    class="w-[260px] h-[540px] rounded-[2.5rem] border-[8px] border-[#0b0b0c] bg-black p-1 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_0_0_1px_rgba(255,255,255,0.1)] relative shrink-0">
-                                    <!-- Inner screen -->
+                                <div class="w-full h-full rounded-[2.85rem] bg-[#050506] p-[6px]">
                                     <div
-                                        class="w-full h-full rounded-[2rem] bg-[#000000] relative overflow-hidden border border-white/5">
+                                        class="relative w-full h-full rounded-[2.45rem] overflow-hidden bg-black border border-white/[0.06]">
 
-                                        <!-- Top Status Bar Area -->
+                                        <!-- Status bar -->
                                         <div
-                                            class="absolute top-0 inset-x-0 h-7 flex items-center justify-between px-4 z-20">
-                                            <!-- Time -->
-                                            <span class="text-[9px] font-medium text-white/90 mock-time">12:00</span>
-                                            <!-- Icons -->
-                                            <div class="flex items-center gap-1 opacity-90">
+                                            class="absolute top-0 inset-x-0 h-9 flex items-center justify-between px-5 pt-1 z-20">
+                                            <span class="text-[9px] font-semibold text-white/90 mock-time">12:00</span>
+                                            <div class="flex items-center gap-1.5 opacity-90">
                                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
                                                     stroke="white" stroke-width="2.5">
                                                     <path d="M5 12.55a11 11 0 0114.08 0"></path>
@@ -427,16 +596,17 @@
                                             </div>
                                         </div>
 
-                                        <!-- Camera Punch Hole -->
+                                        <!-- Dynamic island -->
                                         <div
-                                            class="absolute top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-black border border-white/5 shadow-inner z-20 flex items-center justify-center">
-                                            <div class="w-1.5 h-1.5 rounded-full bg-[#04121f] shadow-[0_0_2px_#0a84ff]">
+                                            class="absolute top-[7px] left-1/2 -translate-x-1/2 w-[74px] h-[19px] bg-black rounded-full z-30 flex items-center justify-end pr-[7px] shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
+                                            <div
+                                                class="w-[7px] h-[7px] rounded-full bg-[#0a1a2b] shadow-[inset_0_0_2px_#0a84ff]">
                                             </div>
                                         </div>
 
                                         <!-- Grid -->
                                         <div id="phone-grid"
-                                            class="absolute inset-x-4 top-10 bottom-8 grid grid-cols-2 gap-4 auto-rows-max overflow-y-auto"
+                                            class="absolute inset-x-3 top-[2.55rem] bottom-9 grid grid-cols-2 gap-2.5 auto-rows-max overflow-y-auto"
                                             style="scrollbar-width: none; -ms-overflow-style: none;">
                                             <style>
                                                 #phone-grid::-webkit-scrollbar {
@@ -446,9 +616,9 @@
                                             <!-- Slots injected by JS -->
                                         </div>
 
-                                        <!-- Bottom Navigation Pill -->
+                                        <!-- Home indicator -->
                                         <div
-                                            class="absolute bottom-2 left-1/2 -translate-x-1/2 w-20 h-1 bg-white/20 rounded-full z-20">
+                                            class="absolute bottom-[7px] left-1/2 -translate-x-1/2 w-[104px] h-[5px] bg-white/40 rounded-full z-20 pointer-events-none">
                                         </div>
 
                                         <!-- Mock Screen Overlay -->
@@ -478,7 +648,7 @@
                     </div>
 
                     <!-- Asset Library Column -->
-                    <div class="flex-1 flex flex-col glass-panel rounded-3xl p-6 overflow-hidden h-full shadow-lg">
+                    <div class="flex-1 flex flex-col min-h-0 glass-panel rounded-3xl p-4 overflow-hidden shadow-lg">
                         <div class="flex items-center gap-4 border-b border-white/5 pb-4 mb-4 shrink-0">
                             <button onclick="setAssetTab('apps')" id="tab-apps"
                                 class="asset-tab text-sm font-semibold text-[#0a84ff] border-b-2 border-[#0a84ff] pb-1">PC
@@ -488,6 +658,8 @@
                                 Controls</button>
                             <button onclick="setAssetTab('web')" id="tab-web"
                                 class="asset-tab text-sm font-semibold text-white/40 border-b-2 border-transparent pb-1 hover:text-white">Websites</button>
+                            <button onclick="setAssetTab('obs')" id="tab-obs"
+                                class="asset-tab text-sm font-semibold text-white/40 border-b-2 border-transparent pb-1 hover:text-white">OBS</button>
                         </div>
 
                         <!-- Search Bar & Add App Button -->
@@ -507,17 +679,22 @@
                         </div>
 
                         <div id="asset-list-apps"
-                            class="asset-list flex-1 overflow-y-auto grid grid-cols-3 gap-3 auto-rows-max pr-2">
+                            class="asset-list flex-1 min-h-0 overflow-y-auto grid grid-cols-3 xl:grid-cols-4 gap-2 auto-rows-max pr-1.5">
                             <div class="col-span-3 text-center text-white/40 text-sm py-4" id="apps-loading">Loading
                                 apps...</div>
                         </div>
 
                         <div id="asset-list-system"
-                            class="asset-list hidden flex-1 overflow-y-auto grid grid-cols-3 gap-3 auto-rows-max pr-2">
+                            class="asset-list hidden flex-1 min-h-0 overflow-y-auto grid grid-cols-3 xl:grid-cols-4 gap-2 auto-rows-max pr-1.5">
                             <!-- Populated by JS -->
                         </div>
 
-                        <div id="asset-list-web" class="asset-list hidden flex-1 overflow-y-auto flex-col gap-4 pr-2">
+                        <div id="asset-list-obs"
+                            class="asset-list hidden flex-1 min-h-0 overflow-y-auto grid grid-cols-3 xl:grid-cols-4 gap-2 auto-rows-max pr-1.5">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div id="asset-list-web" class="asset-list hidden flex-1 min-h-0 overflow-y-auto flex-col gap-3 pr-1.5">
                             <div class="bg-white/5 p-4 rounded-xl border border-white/10 shrink-0">
                                 <h3 class="text-xs font-bold text-white mb-2">Create Website Tile</h3>
                                 <input type="text" id="web-title" placeholder="Title (e.g. YouTube)"
@@ -544,14 +721,99 @@
             </div>
 
             <!-- Settings View -->
-            <div id="view-settings" class="view-section flex-col gap-6 max-w-2xl">
-                <h1 class="text-2xl font-bold text-white mb-2">Settings</h1>
+            <div id="view-settings" class="view-section flex-col gap-4 w-full max-w-[820px] mx-auto">
+                <div class="flex items-center justify-between shrink-0">
+                    <div>
+                        <h1 class="text-[22px] font-bold text-white leading-tight tracking-tight">Settings</h1>
+                        <p class="text-[11px] text-white/40 mt-0.5">Appearance, pages, network and privacy.</p>
+                    </div>
+                    <span
+                        class="text-[10px] font-bold text-white/40 bg-white/5 border border-white/10 rounded-full px-2.5 py-1 app-version-str">v2.6.0</span>
+                </div>
 
-                
+                <!-- APPEARANCE -->
+                <div class="glass-panel p-5 rounded-3xl border border-white/5">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0a84ff] mb-3">Appearance</h3>
+                    <div class="grid grid-cols-3 gap-2" id="theme-choices">
+                        <button data-theme-choice="system" onclick="setThemeMode('system')"
+                            class="theme-choice flex flex-col items-center gap-2 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/10 transition-all">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+                                <path d="M8 20h8M12 18v2"></path>
+                            </svg>
+                            <span class="text-[11px] font-semibold">System</span>
+                        </button>
+                        <button data-theme-choice="dark" onclick="setThemeMode('dark')"
+                            class="theme-choice flex flex-col items-center gap-2 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/10 transition-all">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                            </svg>
+                            <span class="text-[11px] font-semibold">Dark</span>
+                        </button>
+                        <button data-theme-choice="light" onclick="setThemeMode('light')"
+                            class="theme-choice flex flex-col items-center gap-2 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/10 transition-all">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="4"></circle>
+                                <path
+                                    d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4">
+                                </path>
+                            </svg>
+                            <span class="text-[11px] font-semibold">Light</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OBS STUDIO -->
+                <div class="glass-panel p-5 rounded-3xl border border-white/5">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0a84ff]">OBS Studio</h3>
+                        <span id="obs-status" class="text-[10px] text-white/35">Not configured</span>
+                    </div>
+                    <p class="text-[11px] text-white/40 mb-3 leading-relaxed">In OBS: Tools → WebSocket Server
+                        Settings → Enable server. The OBS tab in the editor then drives mic, camera, stream, record and
+                        scenes.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="block">
+                            <span class="text-[9px] uppercase tracking-widest text-white/35 font-bold">Host</span>
+                            <input id="obs-host" type="text" value="127.0.0.1"
+                                class="w-full mt-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0a84ff]">
+                        </label>
+                        <label class="block">
+                            <span class="text-[9px] uppercase tracking-widest text-white/35 font-bold">Port</span>
+                            <input id="obs-port" type="number" value="4455"
+                                class="w-full mt-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0a84ff]">
+                        </label>
+                        <label class="block">
+                            <span class="text-[9px] uppercase tracking-widest text-white/35 font-bold">Mic
+                                source</span>
+                            <input id="obs-mic" type="text" value="Mic/Aux"
+                                class="w-full mt-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0a84ff]">
+                        </label>
+                        <label class="block">
+                            <span class="text-[9px] uppercase tracking-widest text-white/35 font-bold">Camera
+                                source</span>
+                            <input id="obs-cam" type="text" value="Video Capture Device"
+                                class="w-full mt-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0a84ff]">
+                        </label>
+                        <label class="block col-span-2">
+                            <span class="text-[9px] uppercase tracking-widest text-white/35 font-bold">WebSocket
+                                password</span>
+                            <input id="obs-password" type="password" placeholder="Leave empty if disabled"
+                                class="w-full mt-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0a84ff]">
+                        </label>
+                    </div>
+                    <button onclick="saveObsConfig()"
+                        class="mt-3 w-full py-2 rounded-lg bg-[#0a84ff] text-white text-[11px] font-semibold hover:bg-blue-500 transition-all">Save
+                        OBS settings</button>
+                </div>
+
                 <!-- PAGES MANAGEMENT -->
                 <div class="glass-panel p-6 rounded-3xl border border-white/5">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-purple-400">Pages Management</h3>
+                        <h3 class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0a84ff]">Pages Management</h3>
                         <button onclick="addNewPage(); showSettings();" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-colors font-medium">Add Page</button>
                     </div>
                     <p class="text-xs text-white/40 mb-4">Drag to reorder. Edit names directly.</p>
@@ -881,6 +1143,55 @@
         </div>
     </div>
 
+    <!-- Floating bottom navigation replaces the old left sidebar -->
+    <div id="bottom-dock"
+        class="no-drag fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 p-1.5 rounded-2xl glass-panel border border-white/10">
+        <button onclick="showView('view-dashboard')" id="nav-dashboard"
+            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-white/45 hover:text-white hover:bg-white/5 text-[12px] font-semibold transition-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Dashboard</span>
+        </button>
+        <button onclick="showView('view-editor')" id="nav-editor"
+            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-white/45 hover:text-white hover:bg-white/5 text-[12px] font-semibold transition-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>Editor</span>
+        </button>
+        <button onclick="showSettings()" id="nav-settings"
+            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-white/45 hover:text-white hover:bg-white/5 text-[12px] font-semibold transition-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+            </svg>
+            <span>Settings</span>
+        </button>
+        <div class="w-px h-6 bg-white/10 mx-1"></div>
+        <button onclick="toggleTheme()" id="theme-toggle"
+            class="w-9 h-9 rounded-xl text-white/45 hover:text-white hover:bg-white/5 flex items-center justify-center transition-all"
+            title="Toggle light / dark">
+            <svg id="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path
+                    d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4">
+                </path>
+            </svg>
+            <svg id="theme-icon-light" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+            </svg>
+        </button>
+    </div>
+
     <!-- URL Editor Modal -->
     <div id="url-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
         <div class="glass-panel p-6 rounded-3xl w-80 flex flex-col border border-white/10 shadow-2xl ">
@@ -936,49 +1247,56 @@
                     <div
                         class="w-8 h-8 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
-                            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-white mb-1">Anti-Brute Force Lockout</h4>
-                        <p class="text-[13px] text-white/50 leading-relaxed">Protects your PC by locking Windows automatically if 5 incorrect pairing pins are entered.</p>
+                        <h4 class="text-sm font-bold text-white mb-1">Send to Phone fixed</h4>
+                        <p class="text-[13px] text-white/50 leading-relaxed">File transfer no longer fails with "File not found" on current Electron — the real disk path is read correctly for both picker and drag-drop.</p>
                     </div>
                 </div>
                 <div class="flex gap-4 items-start">
                     <div
-                        class="w-8 h-8 rounded-xl bg-pink-400/10 border border-pink-400/20 flex items-center justify-center shrink-0 mt-0.5">
+                        class="w-8 h-8 rounded-xl bg-[#0a84ff]/10 border border-[#0a84ff]/25 flex items-center justify-center shrink-0 mt-0.5">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" />
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-white mb-1">Network Stability</h4>
-                        <p class="text-[13px] text-white/50 leading-relaxed">Fixed issues with duplicate PCs appearing during network discovery on VirtualBox/WSL setups.</p>
+                        <h4 class="text-sm font-bold text-white mb-1">Bottom dock + tighter layout</h4>
+                        <p class="text-[13px] text-white/50 leading-relaxed">Navigation moved to a floating glass dock. Dashboard shows one QR, no dead space, and the editor library now scrolls inside a fixed panel with smaller tiles.</p>
                     </div>
                 </div>
                 <div class="flex gap-4 items-start">
                     <div
                         class="w-8 h-8 rounded-xl bg-indigo-400/10 border border-indigo-400/20 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4da3ff" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2"></path>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-white mb-1">Global Media Controls</h4>
-                        <p class="text-[13px] text-white/50 leading-relaxed">Play/Pause and media keys now work seamlessly even when YouTube or Spotify is minimized.</p>
+                        <h4 class="text-sm font-bold text-white mb-1">Light &amp; dark themes</h4>
+                        <p class="text-[13px] text-white/50 leading-relaxed">Both apps now switch theme. Every surface, label and icon keeps readable contrast in light mode — nothing disappears.</p>
                     </div>
                 </div>
                 <div class="flex gap-4 items-start">
                     <div
                         class="w-8 h-8 rounded-xl bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center shrink-0 mt-0.5">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-white mb-1">Instant Reconnect</h4>
-                        <p class="text-[13px] text-white/50 leading-relaxed">Resolved the background disconnection loop. App reconnects instantly when returning from sleep.</p>
+                        <h4 class="text-sm font-bold text-white mb-1">Music + OBS controls</h4>
+                        <p class="text-[13px] text-white/50 leading-relaxed">A Now Playing card on the dashboard, plus an OBS tab (mic, camera, stream, record, replay, scene) for the editor.</p>
                     </div>
                 </div>
             </div>
@@ -995,6 +1313,26 @@
     </div>
 
     <script>
+        // Theme is applied before first paint so light mode never flashes dark.
+        (function () {
+            const saved = localStorage.getItem('windeck_theme') || 'dark';
+            document.documentElement.dataset.theme = saved;
+        })();
+
+        // Lets the UI render (and be inspected) outside Electron.
+        if (!window.electronAPI) {
+            window.electronAPI = {
+                send: function () { },
+                on: function () { },
+                openExternal: function () { },
+                getHostname: function () { return 'DESKTOP-PC'; },
+                getLocalIPs: function () { return ['192.168.1.42']; },
+                selectFile: async function () { return null; },
+                getAppVersion: async function () { return '2.6.0'; },
+                getPathForFile: function () { return ''; }
+            };
+        }
+
         const ipcRenderer = {
             send: window.electronAPI.send,
             on: window.electronAPI.on
@@ -1056,6 +1394,9 @@
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.getElementById(id).classList.add('active');
 
+            const dock = document.getElementById('bottom-dock');
+            if (dock) dock.style.display = (id === 'view-create-room') ? 'none' : 'flex';
+
             // Update nav styling
             document.querySelectorAll('.nav-btn').forEach(el => {
                 el.classList.remove('bg-[#0a84ff]/10', 'text-[#0a84ff]');
@@ -1106,7 +1447,7 @@
             grid.innerHTML = '';
             POPULAR_WEBSITES.forEach(site => {
                 const el = document.createElement('div');
-                el.className = 'asset-item cursor-grab bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center text-center hover:bg-white/10 transition-colors';
+                el.className = 'asset-item cursor-grab bg-white/[0.04] border border-white/[0.07] rounded-lg p-1.5 flex flex-col items-center justify-center text-center hover:bg-white/10 hover:border-[#0a84ff]/40 transition-colors';
                 el.draggable = true;
                 const domain = new URL(site.url).hostname;
                 el.innerHTML = `
@@ -1159,14 +1500,14 @@
             }
 
             // Check and show What's New modal for v2.5.0
-            if (localStorage.getItem('shown_v2_3_8_whatsnew') !== 'true') {
+            if (localStorage.getItem('shown_v2_6_0_whatsnew') !== 'true') {
                 document.getElementById('whats-new-modal').classList.remove('hidden');
             }
         }
 
         function closeWhatsNewModal() {
             document.getElementById('whats-new-modal').classList.add('hidden');
-            localStorage.setItem('shown_v2_3_8_whatsnew', 'true');
+            localStorage.setItem('shown_v2_6_0_whatsnew', 'true');
         }
 
 
@@ -1333,6 +1674,22 @@
         // Editor Logic
         // -----------------------------------------
         // SVG Icon Generator for PC Editor UI
+        // Stable letter avatar for apps whose real icon cannot be extracted.
+        function letterAvatar(name, sizeClass) {
+            const label = ((name || '?').trim().charAt(0) || '?').toUpperCase();
+            const palette = ['#0a84ff', '#3b82f6', '#6366f1', '#8b5cf6', '#14b8a6', '#f59e0b', '#ef4444', '#10b981'];
+            let hash = 0;
+            for (let i = 0; i < (name || '').length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+            const color = palette[hash % palette.length];
+            const el = document.createElement('div');
+            el.className = (sizeClass || 'w-7 h-7 mb-1.5') + ' rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0';
+            el.style.backgroundColor = color + '26';
+            el.style.color = color;
+            el.style.border = '1px solid ' + color + '33';
+            el.textContent = label;
+            return el;
+        }
+
         function getSvgIcon(iconKey) {
             const svgs = {
                 'lock': '<svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>',
@@ -1396,6 +1753,43 @@
             { id: 'paste', title: 'Paste', icon: 'paste', payload: 'paste' },
             { id: 'undo', title: 'Undo', icon: 'undo', payload: 'undo' }
         ];
+
+        // OBS Studio controls (obs-websocket, flatpak-free local default).
+        const obsControls = [
+            { id: 'obs_mic', title: 'Mic Mute', icon: 'mic', payload: 'obs-mic-toggle' },
+            { id: 'obs_cam', title: 'Camera', icon: 'video', payload: 'obs-cam-toggle' },
+            { id: 'obs_stream', title: 'Stream', icon: 'globe', payload: 'obs-stream-toggle' },
+            { id: 'obs_record', title: 'Record', icon: 'screen-record', payload: 'obs-record-toggle' },
+            { id: 'obs_replay', title: 'Replay', icon: 'timer', payload: 'obs-replay-save' },
+            { id: 'obs_scene', title: 'Next Scene', icon: 'show-desktop', payload: 'obs-scene-next' }
+        ];
+
+        function renderObsControls() {
+            const container = document.getElementById('asset-list-obs');
+            if (!container) return;
+            container.innerHTML = '';
+            obsControls.forEach((obs, i) => {
+                const div = document.createElement('div');
+                div.className = 'asset-item cursor-grab bg-white/[0.04] border border-white/[0.07] rounded-lg p-1.5 flex flex-col items-center justify-center text-center transition-all hover:bg-white/10 hover:border-[#0a84ff]/40';
+                div.draggable = true;
+                div.ondragstart = (e) => {
+                    e.dataTransfer.setData("application/json", JSON.stringify({
+                        type: 'system', title: 'OBS ' + obs.title, iconType: 'emoji', iconValue: obs.icon, payload: obs.payload
+                    }));
+                };
+                div.innerHTML = `<div class="mb-1 pointer-events-none">${getSvgIcon(obs.icon)}</div><span class="text-[9px] font-semibold text-white/80 truncate w-full px-0.5 pointer-events-none">${obs.title}</span>`;
+                container.appendChild(div);
+            });
+            filterAssets();
+        }
+
+        function executeSystem(action) {
+            if (window.electronAPI) window.electronAPI.send('execute-system-action', action);
+        }
+
+        function executeMedia(action) {
+            executeSystem(action);
+        }
 
         function createDefaultPage(name, type, linkedExe, titlePattern) {
             return {
@@ -1523,6 +1917,11 @@
                         <span class="text-[10px] font-medium text-white/80 text-center w-full truncate px-1 pointer-events-none">${tile.title}</span>
                         <button onclick="removeTile(${index})" class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full text-white text-xs flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity z-10">&times;</button>
                     `;
+                    const slotImg = slot.querySelector('img');
+                    if (slotImg) {
+                        slotImg.onerror = () => slotImg.replaceWith(letterAvatar(tile.title, 'w-8 h-8 mb-1.5'));
+                    }
+
                     // Make existing tiles hoverable to show remove button
                     slot.onmouseenter = () => { const b = slot.querySelector('button'); if (b) b.style.opacity = '1'; };
                     slot.onmouseleave = () => { const b = slot.querySelector('button'); if (b) b.style.opacity = '0'; };
@@ -1659,10 +2058,10 @@
             container.innerHTML = '';
             systemControls.forEach((sys, i) => {
                 const div = document.createElement('div');
-                div.className = 'asset-item cursor-grab bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center text-center transition-all hover:bg-white/10 hover:-translate-y-1';
+                div.className = 'asset-item cursor-grab bg-white/[0.04] border border-white/[0.07] rounded-lg p-1.5 flex flex-col items-center justify-center text-center transition-all hover:bg-white/10 hover:border-[#0a84ff]/40';
                 div.draggable = true;
                 div.ondragstart = (e) => onDragStartSystem(e, i);
-                div.innerHTML = `<div class="mb-1 pointer-events-none">${getSvgIcon(sys.icon)}</div><span class="text-[10px] font-semibold text-white/80 truncate w-full px-1 pointer-events-none">${sys.title}</span>`;
+                div.innerHTML = `<div class="mb-1 pointer-events-none">${getSvgIcon(sys.icon)}</div><span class="text-[9px] font-semibold text-white/80 truncate w-full px-0.5 pointer-events-none">${sys.title}</span>`;
                 container.appendChild(div);
             });
         }
@@ -1693,9 +2092,11 @@
                 div.draggable = true;
                 div.ondragstart = (e) => onDragStartApp(e, i);
                 div.innerHTML = `
-                    <img src="http://localhost:3000/icon?path=${encodeURIComponent(app.path)}&name=${encodeURIComponent(app.name)}" class="w-8 h-8 mb-2 object-contain pointer-events-none" onerror="this.outerHTML='<div class=\\'w-8 h-8 mb-2 flex items-center justify-center bg-white/10 rounded-xl pointer-events-none\\'>⚙️</div>'">
-                    <span class="text-[10px] font-semibold text-white/80 truncate w-full px-1 pointer-events-none" title="${app.name}">${app.name}</span>
+                    <img src="http://localhost:3000/icon?path=${encodeURIComponent(app.path)}&name=${encodeURIComponent(app.name)}" class="w-7 h-7 mb-1.5 object-contain pointer-events-none" alt="">
+                    <span class="text-[9px] font-semibold text-white/80 truncate w-full px-0.5 pointer-events-none" title="${app.name}">${app.name}</span>
                 `;
+                const appImg = div.querySelector('img');
+                if (appImg) appImg.onerror = () => appImg.replaceWith(letterAvatar(app.name, 'w-7 h-7 mb-1.5'));
                 container.appendChild(div);
             });
             filterAssets();
@@ -1709,8 +2110,9 @@
             e.preventDefault();
             if (e.dataTransfer.files.length > 0) {
                 const file = e.dataTransfer.files[0];
-                if (file.path.endsWith('.exe') || file.path.endsWith('.lnk')) {
-                    const appObj = { name: file.name.replace(/\.[^/.]+$/, ""), path: file.path };
+                const filePath = window.electronAPI.getPathForFile(file);
+                if (filePath && (filePath.endsWith('.exe') || filePath.endsWith('.lnk'))) {
+                    const appObj = { name: file.name.replace(/\.[^/.]+$/, ""), path: filePath };
                     if (!systemApps.find(a => a.path === appObj.path)) {
                         systemApps.unshift(appObj);
                         setAssetTab('apps');
@@ -1872,6 +2274,7 @@
         ipcRenderer.send('get-layout');
         ipcRenderer.send('request-apps');
         renderSystemControls();
+        renderObsControls();
 
         initApp();
 
@@ -1881,10 +2284,18 @@
             const file = event.target.files[0];
             if (!file) return;
             const dropzone = event.target.parentElement;
-            pendingSendDropzone = { el: dropzone, html: dropzone.innerHTML };
-            dropzone.innerHTML = '<div class="text-cyan-300 font-bold text-sm">Sending...</div>';
-            console.log("Sending file to phone: " + file.path);
-            ipcRenderer.send('send-file-to-phone', file.path);
+            const originalHtml = dropzone.innerHTML;
+            pendingSendDropzone = { el: dropzone, html: originalHtml };
+            dropzone.innerHTML = '<div class="text-[#0a84ff] font-bold text-sm">Sending...</div>';
+            const filePath = window.electronAPI.getPathForFile(file);
+            console.log("Sending file to phone: " + filePath);
+            if (!filePath) {
+                pendingSendDropzone = null;
+                dropzone.innerHTML = '<div class="text-red-400 font-bold text-sm text-center">Could not read file path</div>';
+                setTimeout(() => { dropzone.innerHTML = originalHtml; }, 2500);
+                return;
+            }
+            ipcRenderer.send('send-file-to-phone', filePath);
 
             // Restore the picker if the main process never answers
             setTimeout(() => {
@@ -1911,6 +2322,110 @@
                 el.innerHTML = html;
             }, 2500);
         });
+
+
+        // ============================ Appearance ============================
+        function resolveThemeMode(mode) {
+            if (mode === 'system') {
+                return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            return mode === 'light' ? 'light' : 'dark';
+        }
+
+        function paintTheme(mode) {
+            const resolved = resolveThemeMode(mode);
+            document.documentElement.dataset.theme = resolved;
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const lightIcon = document.getElementById('theme-icon-light');
+            if (darkIcon) darkIcon.classList.toggle('hidden', resolved === 'light');
+            if (lightIcon) lightIcon.classList.toggle('hidden', resolved !== 'light');
+            document.querySelectorAll('.theme-choice').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.themeChoice === mode);
+            });
+        }
+
+        function setThemeMode(mode) {
+            localStorage.setItem('windeck_theme_mode', mode);
+            paintTheme(mode);
+        }
+
+        function toggleTheme() {
+            const current = resolveThemeMode(localStorage.getItem('windeck_theme_mode') || 'dark');
+            setThemeMode(current === 'light' ? 'dark' : 'light');
+        }
+
+        (function initTheme() {
+            const stored = localStorage.getItem('windeck_theme_mode')
+                || (localStorage.getItem('windeck_theme') === 'light' ? 'light' : 'dark');
+            paintTheme(stored);
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+                    if ((localStorage.getItem('windeck_theme_mode') || 'dark') === 'system') paintTheme('system');
+                });
+            }
+        })();
+
+        // ============================ Now playing ============================
+        ipcRenderer.on('media-update', (event, media) => {
+            if (!media) return;
+            const titleEl = document.getElementById('np-title');
+            const artistEl = document.getElementById('np-artist');
+            const sourceEl = document.getElementById('np-source');
+            const artEl = document.getElementById('np-art');
+            if (!titleEl) return;
+            if (media.title) {
+                titleEl.textContent = media.title;
+                artistEl.textContent = media.artist || 'Unknown artist';
+            }
+            if (sourceEl) {
+                const app = (media.sourceApp || '').split('!').pop().replace(/\.exe$/i, '');
+                sourceEl.textContent = app || '—';
+            }
+            if (artEl) {
+                const playing = media.playbackStatus === 4;
+                artEl.classList.toggle('text-[#0a84ff]', playing);
+                artEl.classList.toggle('border-[#0a84ff]/30', playing);
+            }
+        });
+
+
+        // ============================ OBS settings ============================
+        function loadObsConfig() {
+            if (window.electronAPI) ipcRenderer.send('get-obs-config');
+        }
+
+        function saveObsConfig() {
+            const cfg = {
+                host: (document.getElementById('obs-host').value || '127.0.0.1').trim(),
+                port: parseInt(document.getElementById('obs-port').value, 10) || 4455,
+                password: document.getElementById('obs-password').value || '',
+                micSource: (document.getElementById('obs-mic').value || 'Mic/Aux').trim(),
+                camSource: (document.getElementById('obs-cam').value || 'Video Capture Device').trim()
+            };
+            if (window.electronAPI) ipcRenderer.send('save-obs-config', cfg);
+        }
+
+        ipcRenderer.on('obs-config', (event, cfg) => {
+            if (!cfg) return;
+            const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+            set('obs-host', cfg.host || '127.0.0.1');
+            set('obs-port', cfg.port || 4455);
+            set('obs-mic', cfg.micSource || 'Mic/Aux');
+            set('obs-cam', cfg.camSource || 'Video Capture Device');
+            set('obs-password', cfg.password || '');
+            const status = document.getElementById('obs-status');
+            if (status) {
+                status.textContent = cfg.host + ':' + cfg.port;
+                status.classList.add('text-green-400');
+            }
+        });
+
+        ipcRenderer.on('system-action-result', (event, result) => {
+            if (!result || !result.message) return;
+            console.log('[System]', result.message);
+        });
+
+        loadObsConfig();
 
         // OTA Update Listeners
         ipcRenderer.on('update-available', (event, info) => {

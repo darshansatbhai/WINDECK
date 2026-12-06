@@ -107,6 +107,10 @@ if (!gotTheLock) {
             serverInstance.onTelemetry((data) => {
                 if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('telemetry-update', data);
             });
+
+            serverInstance.onMedia((media) => {
+                if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('media-update', media);
+            });
         } catch (e) { 
             console.error('Server init failed:', e); 
         }
@@ -237,8 +241,20 @@ ipcMain.on('trigger-update', () => {
 });
 
 const systemControlsMod = require('./modules/systemControls');
-ipcMain.on('execute-system-action', (event, action) => {
-    systemControlsMod.executeAction(action);
+ipcMain.on('execute-system-action', async (event, action) => {
+    const result = await systemControlsMod.executeAction(action);
+    if (result && mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('system-action-result', result);
+    }
+});
+
+const obsClient = require('./modules/obsClient');
+ipcMain.on('get-obs-config', (event) => {
+    event.reply('obs-config', obsClient.readConfig());
+});
+ipcMain.on('save-obs-config', (event, cfg) => {
+    const saved = obsClient.writeConfig(cfg);
+    event.reply('obs-config', saved || obsClient.readConfig());
 });
 }
 

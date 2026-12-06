@@ -64,6 +64,7 @@ let udpBroadcastInterval = null;
 let otpCallback = null;
 let connectionCallback = null;
 let telemetryCallback = null;
+let mediaCallback = null;
 let activeClientSocket = null;
 let standbyTimeout = null;
 let currentConnectedDevice = null;
@@ -510,7 +511,9 @@ function sendLayout(socket) {
 }
 
 // Start Monitors
-startMediaMonitor(io);
+startMediaMonitor(io, (media) => {
+    if (mediaCallback) mediaCallback(media);
+});
 startWindowMonitor(io);
 
 // System Telemetry loop
@@ -587,6 +590,7 @@ module.exports = {
     onOtp: (cb) => { otpCallback = cb; },
     onClientConnection: (cb) => { connectionCallback = cb; },
     onTelemetry: (cb) => { telemetryCallback = cb; },
+    onMedia: (cb) => { mediaCallback = cb; },
     getAppList: async () => {
         return await appDiscovery.getStartMenuApps();
     },

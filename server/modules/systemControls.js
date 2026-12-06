@@ -74,6 +74,12 @@ function runPsCommand(cmd) {
 initPersistentShell();
 
 async function executeAction(action) {
+    // OBS Studio actions are handled by the obs-websocket client.
+    if (typeof action === 'string' && action.indexOf('obs-') === 0) {
+        const result = await require('./obsClient').execute(action);
+        console.log('[OBS]', action, '->', result && result.message);
+        return result;
+    }
     try {
         switch (action) {
             case 'volume-up':

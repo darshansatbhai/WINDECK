@@ -1,6 +1,6 @@
 const { createSessionManager } = require('windows-media-sessions');
 
-function startMediaMonitor(io) {
+function startMediaMonitor(io, onMedia) {
     const sessionManager = createSessionManager();
     
     sessionManager.onSessionsChanged((sessions) => {
@@ -17,6 +17,9 @@ function startMediaMonitor(io) {
             };
             
             io.emit('media-update', mediaData);
+            if (typeof onMedia === 'function') {
+                try { onMedia(mediaData); } catch (err) { console.error('[Media] callback failed:', err.message); }
+            }
         }
     });
 
