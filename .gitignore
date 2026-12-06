@@ -2,6 +2,7 @@ Releases/
 node_modules/
 server/dist-final/
 server/dist/
+server/dist-*/
 Releases-windeck.zip
 *.exe
 *.apk
@@ -16,8 +17,35 @@ release/
 website/.next/
 website/node_modules/
 website_old/
+website/tsconfig.tsbuildinfo
 
 # Temporary patch scripts
 fix*.js
 patch.js
 server_clean/
+
+# Root scratch / one-off maintenance scripts (kept on disk, never shipped or published)
+# `unused/` is where retired scratch files are parked so they stay on disk without re-entering history
+unused/
+fix_*.py
+update_*.py
+bump.py
+get_func.py
+add_particles.py
+create_release.js
+upload_*.js
+workflow.html
+temp.txt
+*.pptx
+Premium_Desktop_Presentation.html
+1787373362030-Summer Internship Report.pdf.pdf
+shreyarth_logo_*.png
+
+# Vercel CLI state
+.vercel/
+
+# promo/ video project: composition source is versioned, build output is not
+promo/node_modules/
+promo/renders/
+promo/.hyperframes/
+promo/render.log
