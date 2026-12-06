@@ -9,6 +9,7 @@ import '../widgets/tile_grid.dart';
 import '../widgets/tile_widget.dart'; // For IconMapper
 import '../widgets/liquid_dock.dart';
 import 'media_hub_screen.dart';
+import 'file_transfer_screen.dart';
 import '../theme/windeck_theme.dart';
 import '../theme/theme_controller.dart';
 
@@ -535,6 +536,7 @@ class _HomeScreenState extends State<HomeScreen> {
           items: const [
             DockItem(icon: Icons.grid_view_rounded, label: 'Deck'),
             DockItem(icon: Icons.music_note_rounded, label: 'Media'),
+            DockItem(icon: Icons.folder_rounded, label: 'Files'),
             DockItem(icon: Icons.tune_rounded, label: 'Settings'),
             DockItem(icon: Icons.fullscreen_rounded, label: 'Full'),
           ],
@@ -547,9 +549,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
                 break;
               case 2:
-                Navigator.pushNamed(context, '/settings');
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FileTransferScreen()),
+                );
                 break;
               case 3:
+                Navigator.pushNamed(context, '/settings');
+                break;
+              case 4:
                 _toggleFullscreen();
                 break;
               default:

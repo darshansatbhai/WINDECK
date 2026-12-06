@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/connection_provider.dart';
+import '../services/haptics.dart';
 import '../theme/windeck_theme.dart';
 import '../theme/theme_controller.dart';
 
@@ -106,7 +107,7 @@ class MediaHubScreen extends StatelessWidget {
                   color: Wd.fgA(0.08),
                   iconColor: Wd.fgA(0.70),
                   onTap: () {
-                    HapticFeedback.mediumImpact();
+                    Haptics.tap();
                     conn.executeAction('system', 'media-prev');
                   },
                 ),
@@ -119,7 +120,7 @@ class MediaHubScreen extends StatelessWidget {
                   color: Wd.accent,
                   iconColor: Wd.onAccent,
                   onTap: () {
-                    HapticFeedback.mediumImpact();
+                    Haptics.tap();
                     conn.executeAction('system', 'media-play-pause');
                   },
                 ),
@@ -132,7 +133,7 @@ class MediaHubScreen extends StatelessWidget {
                   color: Wd.fgA(0.08),
                   iconColor: Wd.fgA(0.70),
                   onTap: () {
-                    HapticFeedback.mediumImpact();
+                    Haptics.tap();
                     conn.executeAction('system', 'media-next');
                   },
                 ),
@@ -160,12 +161,16 @@ class MediaHubScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    GestureDetector(
+                    InkWell(
+                      borderRadius: BorderRadius.circular(16),
                       onTap: () {
-                        HapticFeedback.lightImpact();
+                        Haptics.light();
                         conn.executeAction('system', 'volume-down');
                       },
-                      child: Icon(Icons.volume_down_rounded, color: Wd.fgA(0.5), size: 20),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(Icons.volume_down_rounded, color: Wd.fgA(0.5), size: 20),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     // The Lines
@@ -187,12 +192,16 @@ class MediaHubScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    GestureDetector(
+                    InkWell(
+                      borderRadius: BorderRadius.circular(16),
                       onTap: () {
-                        HapticFeedback.lightImpact();
+                        Haptics.light();
                         conn.executeAction('system', 'volume-up');
                       },
-                      child: Icon(Icons.volume_up_rounded, color: Wd.fgA(0.5), size: 20),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(Icons.volume_up_rounded, color: Wd.fgA(0.5), size: 20),
+                      ),
                     ),
                   ],
                 ),
@@ -226,7 +235,8 @@ class _ControlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(size / 3),
       onTap: onTap,
       child: Container(
         width: size, height: size,

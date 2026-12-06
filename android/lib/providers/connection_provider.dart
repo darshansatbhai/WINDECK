@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -351,6 +352,15 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     final fileName = _fileNameFromTransferUrl(url);
     final ctx = _navigatorKey?.currentContext;
 
+    final prefs = await SharedPreferences.getInstance();
+    final autoAccept = prefs.getBool('file_auto_accept') ?? true;
+
+    // Auto-accept (trusted PC): download without prompt, notify on completion.
+    if (autoAccept) {
+      await _downloadOfferedFile(url, fileName, ctx, silent: true);
+      return;
+    }
+
     // App is backgrounded: accept quietly so the offer is not lost.
     if (ctx == null || !ctx.mounted) {
       await _downloadOfferedFile(url, fileName, null);
@@ -388,11 +398,11 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     await _downloadOfferedFile(url, fileName, ctx);
   }
 
-  Future<void> _downloadOfferedFile(String url, String fileName, BuildContext? ctx) async {
+  Future<void> _downloadOfferedFile(String url, String fileName, BuildContext? ctx, {bool silent = false}) async {
     final progress = ValueNotifier<double>(0);
     BuildContext? progressCtx;
 
-    if (ctx != null && ctx.mounted) {
+    if (!silent && ctx != null && ctx.mounted) {
       showDialog(
         context: ctx,
         barrierDismissible: false,
@@ -459,8 +469,20 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     consoleLog('File saved to $saved');
+    await _recordReceivedFile(fileName, saved);
     NotificationService.instance.fileReceived(fileName, saved);
 
+    if (silent && ctx != null && ctx.mounted) {
+      ScaffoldMessenger.of(ctx).showSnackBar(
+        SnackBar(
+          content: Text('Received $fileName'),
+          backgroundColor: Wd.green,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+
+    if (silent) return;
     if (ctx == null || !ctx.mounted) return;
 
     await showDialog<void>(
@@ -488,6 +510,27 @@ class ConnectionProvider extends ChangeNotifier with WidgetsBindingObserver {
         ],
       ),
     );
+  }
+
+  Future<void> _recordReceivedFile(String name, String path) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('received_files');
+      final list = raw == null || raw.isEmpty
+          ? <Map<String, dynamic>>[]
+          : (jsonDecode(raw) as List)
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+      list.insert(0, {
+        'name': name,
+        'path': path,
+        'time': DateTime.now().toIso8601String(),
+      });
+      if (list.length > 50) list.removeRange(50, list.length);
+      await prefs.setString('received_files', jsonEncode(list));
+    } catch (_) {
+      // Best-effort history; never break the transfer.
+    }
   }
 
   String _fileNameFromTransferUrl(String url) {
