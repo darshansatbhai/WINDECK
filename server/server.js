@@ -31,7 +31,17 @@ const io = new Server(server, { cors: { origin: '*' } });
 const PORT = 3000;
 const BROADCAST_PORT = 3001;
 const serverName = os.hostname();
-const SERVER_VERSION = '2.5.0';
+// Single source of truth: the version electron-builder stamps into the installer.
+const SERVER_VERSION = require('./package.json').version;
+
+// Phone and desktop ship on separate patch cadences (server 2.6.0, Android
+// 2.6.2), so pairing is decided on major.minor. An exact string match rejected
+// every phone that merely had a newer patch, which looked like "cannot connect".
+function isCompatibleClientVersion(clientVersion) {
+    const server = String(SERVER_VERSION).split('.');
+    const client = String(clientVersion || '0.0.0').split('.');
+    return client[0] === server[0] && client[1] === server[1];
+}
 
 // Network & Encoding logic
 function getLocalIp() {
@@ -364,7 +374,7 @@ io.on('connection', (socket) => {
         const deviceName = typeof data === 'object' ? data.deviceName : 'Mobile Device';
         const clientVersion = typeof data === 'object' ? data.version : '1.0.0';
 
-        if (clientVersion !== SERVER_VERSION) {
+        if (!isCompatibleClientVersion(clientVersion)) {
             socket.emit('authenticated', { success: false, error: `Version mismatch. Server is ${SERVER_VERSION}, Client is ${clientVersion}. Please update.` });
             logToFile(`[Socket] Authentication failed for ${deviceName} (Version mismatch)`);
             socket.disconnect();
