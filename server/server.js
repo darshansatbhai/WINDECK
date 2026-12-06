@@ -4,6 +4,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const dgram = require('dgram');
 const os = require('os');
+const crypto = require('crypto');
 const qrcode = require('qrcode');
 const Bonjour = require('bonjour-service');
 const { startMediaMonitor } = require('./modules/mediaMonitor');
@@ -69,6 +70,21 @@ function generateEncodedRoomId() {
 // Connection Callbacks
 // OTP and Room management
 let currentOtp = '';
+
+// Brute-force protection lives at module scope on purpose: it used to be
+// counted per socket, so a client could clear the counter by reconnecting.
+let authFailures = 0;
+let authLockoutUntil = 0;
+const MAX_AUTH_FAILURES = 5;
+const AUTH_LOCKOUT_MS = 5 * 60 * 1000;
+
+// Constant-time comparison for the pairing code and the upload auth header.
+function secretEquals(a, b) {
+    const left = crypto.createHash('sha256').update(String(a == null ? '' : a)).digest();
+    const right = crypto.createHash('sha256').update(String(b == null ? '' : b)).digest();
+    return crypto.timingSafeEqual(left, right);
+}
+
 let currentRoomName = null;
 let udpBroadcastInterval = null;
 let otpCallback = null;
@@ -82,7 +98,11 @@ let lastSetFromPhone = '';
 let lastPolledClipboard = '';
 
 function generateOTP() {
-    currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    // crypto.randomInt is a CSPRNG; Math.random() is not, and the pairing code
+    // seeds the traffic key, so it must not be predictable.
+    currentOtp = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    authFailures = 0;
+    authLockoutUntil = 0;
     logToFile(`[OTP] Generated Pairing Code: ${currentOtp}`);
     
     if (otpCallback) {
@@ -205,7 +225,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
     const cleanAuthHeader = String(authHeader || '').trim();
     const cleanCurrent = String(currentOtp || '').trim();
     
-    if (cleanAuthHeader !== cleanCurrent || !cleanCurrent) {
+    if (!cleanCurrent || !secretEquals(cleanAuthHeader, cleanCurrent)) {
         if (req.file && fs.existsSync(req.file.path)) {
             fs.unlinkSync(req.file.path);
         }
@@ -310,8 +330,11 @@ io.on('connection', (socket) => {
     logToFile('[Socket] Client connected, awaiting authentication:', socket.id);
     socket.authenticated = false;
 
-    // Handle authentication using OTP    // End-to-End Encryption Setup
-    const crypto = require('crypto');
+    // Handle authentication using OTP.
+    // Payload encryption: AES-256-CBC with a key derived from the pairing code.
+    // CBC alone gives confidentiality but not authenticity, so this is privacy
+    // against casual LAN sniffing, not authenticated encryption - see
+    // .github/SECURITY.md for the limits of the model.
     const algorithm = 'aes-256-cbc';
     const getEncryptionKey = () => crypto.createHash('sha256').update(currentOtp + 'windeck_salt').digest();
 
@@ -359,12 +382,9 @@ io.on('connection', (socket) => {
         }
     });
 
-    let failedAttempts = 0;
-    let lockoutUntil = 0;
-
     socket.on('authenticate', (data) => {
-        if (Date.now() < lockoutUntil) {
-            const remaining = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        if (Date.now() < authLockoutUntil) {
+            const remaining = Math.ceil((authLockoutUntil - Date.now()) / 1000);
             socket.emit('authenticated', { success: false, error: `Too many failed attempts. PC locked down. Try again in ${remaining}s.` });
             socket.disconnect();
             return;
@@ -384,8 +404,9 @@ io.on('connection', (socket) => {
         const cleanSubmitted = String(submittedOtp || '').trim();
         const cleanCurrent = String(currentOtp || '').trim();
 
-        if (cleanSubmitted === cleanCurrent) {
-            failedAttempts = 0;
+        if (cleanCurrent && secretEquals(cleanSubmitted, cleanCurrent)) {
+            authFailures = 0;
+            authLockoutUntil = 0;
             socket.authenticated = true;
             activeClientSocket = socket;
             socket.deviceName = deviceName;
@@ -399,15 +420,16 @@ io.on('connection', (socket) => {
             sendAppList(socket);
             sendLayout(socket);
         } else {
-            failedAttempts++;
-            if (failedAttempts >= 5) {
-                logToFile(`[SECURITY] 5 consecutive failed attempts from socket ${socket.id}. Engaging Anti-Brute Force lockout.`);
+            authFailures++;
+            if (authFailures >= MAX_AUTH_FAILURES) {
+                logToFile(`[SECURITY] ${MAX_AUTH_FAILURES} consecutive failed attempts. Engaging Anti-Brute Force lockout.`);
                 systemControls.executeAction('lock');
-                lockoutUntil = Date.now() + (5 * 60 * 1000);
+                authLockoutUntil = Date.now() + AUTH_LOCKOUT_MS;
                 socket.emit('authenticated', { success: false, error: 'Anti-Brute Force triggered. PC is now locked. Try again in 5 minutes.' });
             } else {
-                socket.emit('authenticated', { success: false, error: `Incorrect pairing code. (${5 - failedAttempts} attempts remaining)` });
-                logToFile(`[Socket] Authentication failed for socket ${socket.id} (Attempt ${failedAttempts}/5)`);
+                const attemptsLeft = MAX_AUTH_FAILURES - authFailures;
+                socket.emit('authenticated', { success: false, error: `Incorrect pairing code. (${attemptsLeft} attempts remaining)` });
+                logToFile(`[Socket] Authentication failed for socket ${socket.id} (Attempt ${authFailures}/${MAX_AUTH_FAILURES})`);
             }
             socket.disconnect();
         }
