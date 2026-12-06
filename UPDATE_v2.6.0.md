@@ -89,14 +89,15 @@ Files: `android/lib/widgets/liquid_dock.dart`, `android/lib/screens/home_screen.
   Notifications, Help, Legal and About sub-screens. Orange accents removed in favour of
   the single blue accent.
 
-## 3d. Android 2.6.2 — light-mode colour cleanup (new)
+## 3d. Android 2.6.0 — light-mode colour cleanup (new)
 
 - Data & Privacy cards use the theme's own green and accent tokens instead of
   four hard-coded hex values, so their icons keep contrast when the app flips to
   light mode.
 - `_Group` lost an unused `padding` parameter; grouped cards render unchanged.
-- Version `2.6.2+5`. No protocol change — still compatible with the 2.6.0
-  desktop build.
+- Version `2.6.0+6`: desktop and app now share the same version string, so the
+  release reads 2.6.0 on both sides. No protocol change — still compatible with
+  the 2.6.0 desktop build.
 
 ## 4. OBS control plumbing
 
