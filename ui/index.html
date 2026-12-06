@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WinDeck — liquid glass concept</title>
+    <style>
+      /* Tokens ported from the reference app's glass system:
+         surface #171717 @ 0.50, hairline white 0.12, specular white 0.30–0.48,
+         outer dark rim black 0.32 at 45°, backdrop saturation 1 + 0.5v. */
+      :root {
+        --surface: rgba(14, 14, 16, 0.55);
+        --surface-lift: rgba(26, 26, 29, 0.5);
+        --hair: rgba(255, 255, 255, 0.1);
+        --pluck: rgba(255, 255, 255, 0.24);
+        --pluck-hero: rgba(255, 255, 255, 0.34);
+        --rim-dark: rgba(0, 0, 0, 0.55);
+        --ink: rgba(255, 255, 255, 0.94);
+        --ink-2: rgba(255, 255, 255, 0.58);
+        --ink-3: rgba(255, 255, 255, 0.34);
+        --accent: #0a84ff;
+        --blue-soft: rgba(10, 132, 255, 0.16);
+        --radius: 26px;
+        --font: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        padding: 44px clamp(18px, 4vw, 60px) 60px;
+        background: #000000;
+        overflow-x: hidden;
+      }
+
+      /* ---------------------------------------------------- wallpaper */
+      .wall {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(44% 34% at 12% 0%, rgba(10, 132, 255, 0.045) 0%, transparent 62%),
+          radial-gradient(36% 30% at 90% 4%, rgba(10, 132, 255, 0.025) 0%, transparent 64%),
+          radial-gradient(52% 40% at 66% 104%, rgba(10, 132, 255, 0.02) 0%, transparent 62%),
+          #000000;
+      }
+
+      .wall::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.14;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+        mix-blend-mode: overlay;
+      }
+
+      /* ------------------------------------------------------- glass */
+      .glass {
+        position: relative;
+        background: var(--surface);
+        -webkit-backdrop-filter: blur(30px) saturate(190%);
+        backdrop-filter: blur(30px) saturate(190%);
+        border-radius: var(--radius);
+        box-shadow:
+          0 0 0 1px var(--rim-dark),
+          0 30px 70px -22px rgba(0, 0, 0, 0.85),
+          inset 0 1px 0 rgba(255, 255, 255, 0.26),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+        isolation: isolate;
+      }
+
+      /* specular rim: bright at 45°, dark on the opposite edge */
+      .glass::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          135deg,
+          var(--pluck) 0%,
+          rgba(255, 255, 255, 0.06) 34%,
+          rgba(255, 255, 255, 0.02) 55%,
+          rgba(255, 255, 255, 0.16) 78%,
+          rgba(255, 255, 255, 0.05) 100%
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* top gloss */
+      .glass::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 26%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .glass > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hair {
+        border: 1px solid var(--hair);
+      }
+
+      /* ---------------------------------------------- caption/heading */
+      .stage {
+        max-width: 1620px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: clamp(30px, 4vw, 76px);
+        align-items: start;
+      }
+
+      figure {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      figcaption {
+        order: 2;
+        display: flex;
+        gap: 9px;
+        align-items: baseline;
+        font-size: 12.5px;
+        color: var(--ink-3);
+        padding-left: 4px;
+      }
+
+      figcaption b {
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      /* ============================================================ PHONE */
+      .phone {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 392 / 828;
+        padding: 10px;
+        border-radius: 56px;
+        background: linear-gradient(160deg, #3a3d45 0%, #16171a 40%, #0c0d10 100%);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.1),
+          0 40px 100px -20px rgba(0, 0, 0, 0.9),
+          0 30px 130px -60px rgba(10, 132, 255, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+
+      .screen {
+        position: relative;
+        height: 100%;
+        border-radius: 46px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 13px 14px 12px;
+        /* the artwork behind the glass */
+        background:
+          radial-gradient(66% 42% at 18% 2%, rgba(10, 132, 255, 0.16) 0%, transparent 60%),
+          radial-gradient(54% 36% at 96% 22%, rgba(10, 132, 255, 0.07) 0%, transparent 62%),
+          linear-gradient(180deg, #040405 0%, #000000 58%, #000000 100%);
+      }
+
+      .screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.12;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+        mix-blend-mode: overlay;
+      }
+
+      .screen > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .statusbar {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.82);
+        padding: 3px 6px 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pill-notch {
+        width: 78px;
+        height: 18px;
+        border-radius: 99px;
+        background: #050607;
+        margin: 2px auto 0;
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+      }
+
+      .p-head {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4px;
+      }
+
+      .p-head h1 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.022em;
+      }
+
+      .p-head .sub {
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: var(--ink-2);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .led {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px rgba(10, 132, 255, 0.85);
+      }
+
+      .round-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.1);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
+        backdrop-filter: blur(18px) saturate(180%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(0, 0, 0, 0.4);
+      }
+
+      .context {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 13px;
+        border-radius: 17px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.88);
+        background: rgba(255, 255, 255, 0.08);
+        -webkit-backdrop-filter: blur(24px) saturate(190%);
+        backdrop-filter: blur(24px) saturate(190%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 24px -12px rgba(0, 0, 0, 0.8);
+      }
+
+      .context b {
+        font-weight: 600;
+      }
+
+      .context .switch {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--accent);
+        opacity: 0.9;
+      }
+
+      .deck {
+        margin-top: 14px;
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 1fr;
+        gap: 11px;
+      }
+
+      .tile {
+        position: relative;
+        border-radius: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.055);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(22px) saturate(180%);
+        box-shadow:
+          0 0 0 1px rgba(140, 180, 255, 0.07),
+          0 0 0 1px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          inset 0 -8px 18px -12px rgba(255, 255, 255, 0.3),
+          0 10px 22px -14px rgba(0, 0, 0, 0.9);
+        transition: transform 0.14s ease;
+      }
+
+      .tile::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.4),
+          rgba(255, 255, 255, 0.04) 45%,
+          rgba(255, 255, 255, 0.14)
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .tile:active {
+        transform: scale(0.972);
+      }
+
+      .tile svg {
+        width: 25px;
+        height: 25px;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .tile span {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.8);
+        letter-spacing: 0.005em;
+      }
+
+      .tile.armed {
+        background: linear-gradient(
+          165deg,
+          rgba(10, 132, 255, 0.26) 0%,
+          rgba(10, 132, 255, 0.08) 55%,
+          rgba(255, 255, 255, 0.045) 100%
+        );
+        color: #ffffff;
+        box-shadow:
+          0 0 0 1px rgba(10, 132, 255, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.36),
+          inset 0 -10px 22px -14px rgba(255, 255, 255, 0.22),
+          0 14px 34px -16px rgba(10, 132, 255, 0.35);
+      }
+
+      .tile.armed span {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      /* floating now-playing */
+      .mini {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 9px 11px;
+        border-radius: 21px;
+        background: rgba(255, 255, 255, 0.09);
+        -webkit-backdrop-filter: blur(30px) saturate(190%);
+        backdrop-filter: blur(30px) saturate(190%);
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.32),
+          0 16px 34px -18px rgba(0, 0, 0, 0.95);
+      }
+
+      .mini .art {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        flex: none;
+        background:
+          radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.3), transparent 48%),
+          linear-gradient(150deg, #163a63, #0a1424);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .mini .t {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .mini .s {
+        font-size: 10.5px;
+        color: var(--ink-2);
+        margin-top: 2px;
+      }
+
+      .mini .play {
+        margin-left: auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.92);
+        color: #0a0b0d;
+      }
+
+      /* floating tabs */
+      .tabbar {
+        margin-top: 11px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 7px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.1);
+        -webkit-backdrop-filter: blur(34px) saturate(200%);
+        backdrop-filter: blur(34px) saturate(200%);
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.34),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+          0 20px 40px -18px rgba(0, 0, 0, 0.95);
+      }
+
+      .tabbar div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 9px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.55);
+        padding: 5px 0;
+        border-radius: 17px;
+      }
+
+      .tabbar div.on {
+        color: #06121a;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+
+      .tabbar svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ========================================================== WINDOWS */
+      .win {
+        position: relative;
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        isolation: isolate;
+        background: rgba(8, 8, 10, 0.46);
+        -webkit-backdrop-filter: blur(46px) saturate(180%);
+        backdrop-filter: blur(46px) saturate(180%);
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+          0 50px 120px -30px rgba(0, 0, 0, 0.95),
+          0 20px 160px -70px rgba(10, 132, 255, 0.55);
+      }
+
+      .win::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+          140deg,
+          rgba(255, 255, 255, 0.42),
+          rgba(255, 255, 255, 0.05) 40%,
+          rgba(255, 255, 255, 0.02) 60%,
+          rgba(255, 255, 255, 0.2)
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      /* the app's own wallpaper: without colour behind them, glass panels read as flat cards */
+      .win-aurora {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(46% 40% at 6% 0%, rgba(10, 132, 255, 0.055) 0%, transparent 62%),
+          radial-gradient(44% 44% at 98% 4%, rgba(10, 132, 255, 0.03) 0%, transparent 64%),
+          radial-gradient(60% 50% at 58% 108%, rgba(10, 132, 255, 0.025) 0%, transparent 64%);
+        filter: blur(34px);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 2;
+      }
+
+      .titlebar {
+        position: relative;
+        z-index: 3;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 4px 0 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .titlebar .logo {
+        width: 15px;
+        height: 15px;
+        border-radius: 5px;
+        background: linear-gradient(150deg, #4da3ff, #0a5fd0);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      }
+
+      .titlebar .name {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .titlebar .grow {
+        flex: 1;
+      }
+
+      .wctl {
+        display: flex;
+      }
+
+      .wctl i {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.62);
+      }
+
+      .wctl i.close:hover {
+        background: #c42b1c;
+        color: #fff;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: 66px minmax(0, 1fr);
+        min-height: 640px;
+      }
+
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 16px 0;
+        border-right: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .rail .nav {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      .rail .nav.on {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 16px -8px rgba(0, 0, 0, 0.8);
+      }
+
+      .rail svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .rail .spacer {
+        flex: 1;
+      }
+
+      .main {
+        padding: 20px 22px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .main-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .main-head h1 {
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.028em;
+      }
+
+      .main-head .meta {
+        margin-top: 5px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+
+      .state {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.1);
+        -webkit-backdrop-filter: blur(20px) saturate(190%);
+        backdrop-filter: blur(20px) saturate(190%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -12px rgba(0, 0, 0, 0.9);
+      }
+
+      .cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 16px;
+        flex: 1;
+      }
+
+      .card {
+        border-radius: 22px;
+        padding: 16px 17px;
+        background: rgba(255, 255, 255, 0.035);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        backdrop-filter: blur(28px) saturate(200%);
+        box-shadow:
+          0 0 0 1px rgba(140, 180, 255, 0.06),
+          0 0 0 1px rgba(0, 0, 0, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+          0 18px 40px -24px rgba(0, 0, 0, 0.9);
+      }
+
+      .card h2 {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-2);
+        letter-spacing: 0.01em;
+        margin-bottom: 12px;
+      }
+
+      /* shared clipboard */
+      .clip-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .clip-head .tag {
+        margin-top: -2px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink-2);
+      }
+
+      .clip-body {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        letter-spacing: -0.01em;
+        color: rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.035);
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .clip-foot {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 10.5px;
+        color: var(--ink-3);
+      }
+
+      .clip-foot .link {
+        color: var(--accent);
+      }
+
+      figcaption {
+        color: rgba(255, 255, 255, 0.36);
+      }
+
+      figcaption b {
+        color: rgba(255, 255, 255, 0.66);
+        font-weight: 600;
+      }
+
+      .left-col,
+      .right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      /* deck preview */
+      .preview-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+      }
+
+      .preview-head h2 {
+        margin: 0;
+      }
+
+      .preview-head .tag {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 99px;
+        background: rgba(10, 132, 255, 0.16);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      .preview-body {
+        display: flex;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .mini-deck {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .preview-side {
+        width: 168px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 16px;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .preview-side .ps-label {
+        font-size: 10.5px;
+        color: var(--ink-3);
+      }
+
+      .preview-side .ps-value {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .preview-side .ps-note {
+        margin-top: auto;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+
+      .mini-deck div {
+        height: 74px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.82);
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 14px -10px rgba(0, 0, 0, 0.9);
+      }
+
+      .mini-deck div.armed {
+        color: #fff;
+        background: linear-gradient(165deg, rgba(10, 132, 255, 0.3), rgba(10, 132, 255, 0.08));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 20px -14px rgba(10, 132, 255, 0.4);
+      }
+
+      .mini-deck svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* actions */
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 9px;
+      }
+
+      .actions div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 11px 4px 9px;
+        border-radius: 16px;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 18px -14px rgba(0, 0, 0, 0.9);
+      }
+
+      .actions svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* keys */
+      .keys {
+        display: flex;
+        gap: 6px;
+      }
+
+      .keys b {
+        flex: 1;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        font-size: 19px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -2px 6px -2px rgba(255, 255, 255, 0.28),
+          0 6px 14px -10px rgba(0, 0, 0, 0.9);
+      }
+
+      .keynote {
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: var(--ink-2);
+        line-height: 1.5;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .keynote a {
+        color: var(--accent);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      /* meters */
+      .meter + .meter {
+        margin-top: 13px;
+      }
+
+      .meter .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 6px;
+      }
+
+      .meter .row span {
+        font-size: 11.5px;
+        color: var(--ink-2);
+      }
+
+      .meter .row b {
+        font-size: 12.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .track {
+        height: 5px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+
+      .track i {
+        display: block;
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #0a5fd0, #0a84ff);
+        box-shadow: none;
+      }
+
+      /* now playing */
+      .np {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .np .art {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex: none;
+        background:
+          radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.3), transparent 46%),
+          linear-gradient(150deg, #163a63, #0a1424);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .np .t {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .np .s {
+        font-size: 11px;
+        color: var(--ink-2);
+        margin-top: 2px;
+      }
+
+      .np .ctl {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+      }
+
+      .np .ctl i {
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      }
+
+      .np .ctl i.play {
+        background: rgba(255, 255, 255, 0.94);
+        color: #0a0b0d;
+      }
+
+      /* transfers */
+      .transfer {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 10px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+
+      .transfer + .transfer {
+        margin-top: 8px;
+      }
+
+      .transfer .fi {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        font-size: 8.5px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .transfer .nm {
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .transfer .sz {
+        font-size: 10px;
+        color: var(--ink-3);
+        margin-top: 2px;
+      }
+
+      .transfer .dir {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+
+      .transfer .dir.up {
+        color: var(--accent);
+      }
+
+      .drop-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border-radius: 18px;
+        border: 1px dashed rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .drop-row .ic {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+        background: rgba(10, 132, 255, 0.16);
+      }
+
+      .drop-row .t {
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .drop-row .s {
+        font-size: 10.5px;
+        color: var(--ink-3);
+        margin-top: 2px;
+      }
+
+      .drop-row .pick {
+        margin-left: auto;
+        font-size: 11px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        color: #04141a;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      @media (max-width: 1240px) {
+        .stage {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .phone {
+          max-width: 400px;
+          justify-self: center;
+        }
+        .cols {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wall"></div>
+
+    <main class="stage">
+      <!-- ============================================================ PHONE -->
+      <figure>
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>Wi-Fi · 82%</span></div>
+            <div class="pill-notch"></div>
+
+            <div class="p-head">
+              <div>
+                <h1>Living Room PC</h1>
+                <div class="sub"><span class="led"></span>Connected · 12 ms</div>
+              </div>
+              <div class="round-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="context">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c3 3 3 13 0 16" />
+              </svg>
+              <span><b>Chrome</b> is in front</span>
+              <span class="switch">Browser deck</span>
+            </div>
+
+            <div class="deck">
+              <div class="tile armed">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
+                <span>New tab</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                <span>Back</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <span>Forward</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 9h16" /></svg>
+                <span>Tabs</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4-4" /></svg>
+                <span>Find</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 9h6v6H9z" /></svg>
+                <span>Full screen</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8 6 8-6" /></svg>
+                <span>DropZone</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3.5" /><path d="M12 7v10" /></svg>
+                <span>Air mouse</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10z" /><path d="M17 9a4 4 0 010 6" /></svg>
+                <span>Volume</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><path d="M6 4l12 8-12 8z" /></svg>
+                <span>Play</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+                <span>Lock</span>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.5" /></svg>
+                <span>Capture</span>
+              </div>
+            </div>
+
+            <div class="mini">
+              <div class="art"></div>
+              <div>
+                <div class="t">Midnight Drive</div>
+                <div class="s">Playing on the PC</div>
+              </div>
+              <div class="play">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h4v16H7zM13 4h4v16h-4z" /></svg>
+              </div>
+            </div>
+
+            <div class="tabbar">
+              <div class="on">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
+                Deck
+              </div>
+              <div>
+                <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3.5" /><path d="M12 7v10" /></svg>
+                Mouse
+              </div>
+              <div>
+                <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8 6 8-6" /></svg>
+                Files
+              </div>
+              <div>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z" /></svg>
+                Settings
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>Android</b> Deck over the session</figcaption>
+      </figure>
+
+      <!-- ========================================================== WINDOWS -->
+      <figure>
+        <div class="win">
+          <div class="win-aurora"></div>
+          <div class="titlebar">
+            <span class="logo"></span>
+            <span class="name">WinDeck</span>
+            <span class="grow"></span>
+            <div class="wctl"><i>–</i><i>□</i><i class="close">✕</i></div>
+          </div>
+
+          <div class="shell">
+            <div class="rail">
+              <div class="nav on">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></svg>
+              </div>
+              <div class="nav">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M8 9h8M8 13h5" /></svg>
+              </div>
+              <div class="nav">
+                <svg viewBox="0 0 24 24"><path d="M3 8h18v11H3z" /><path d="M3 8l9 6 9-6" /></svg>
+              </div>
+              <div class="nav">
+                <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M10 8h4M10 12h4" /></svg>
+              </div>
+              <div class="spacer"></div>
+              <div class="nav">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg>
+              </div>
+            </div>
+
+            <div class="main">
+              <div class="main-head">
+                <div>
+                  <h1>Living Room PC</h1>
+                  <div class="meta">Galaxy S23 · paired 4 minutes ago · same network</div>
+                </div>
+                <div class="state"><span class="led"></span>Connected</div>
+              </div>
+
+              <div class="cols">
+                <div class="left-col">
+                  <div class="card">
+                    <div class="preview-head">
+                      <h2>On the phone right now</h2>
+                      <span class="tag">Browser deck</span>
+                    </div>
+                    <div class="preview-body">
+                      <div class="mini-deck">
+                      <div class="armed"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 9h16" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4-4" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 9h6v6H9z" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8 6 8-6" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3.5" /><path d="M12 7v10" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10z" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><path d="M6 4l12 8-12 8z" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 018 0v3" /></svg></div>
+                      <div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.5" /></svg></div>
+                      </div>
+                      <div class="preview-side">
+                        <div class="ps-label">Page</div>
+                        <div class="ps-value">1 of 3</div>
+                        <div class="ps-note">Switched by itself when chrome.exe came to the front.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h2>Machine</h2>
+                    <div class="actions">
+                      <div>
+                        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+                        Lock
+                      </div>
+                      <div>
+                        <svg viewBox="0 0 24 24"><path d="M20 14a8 8 0 10-16 0" /><path d="M12 14v6" /></svg>
+                        Sleep
+                      </div>
+                      <div>
+                        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.5" /></svg>
+                        Capture
+                      </div>
+                      <div>
+                        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M17 9l3 3-3 3" /></svg>
+                        Mute
+                      </div>
+                      <div>
+                        <svg viewBox="0 0 24 24"><path d="M4 4h16v10H4z" /><path d="M9 20h6M12 14v6" /></svg>
+                        Slides
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="clip-head">
+                      <h2>Shared clipboard</h2>
+                      <span class="tag">Synced</span>
+                    </div>
+                    <div class="clip-body">windeck.app/download?session=4f9c2a</div>
+                    <div class="clip-foot">
+                      <span>Copied on the PC · 2s ago</span>
+                      <span class="link">Sent to phone</span>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="drop-row">
+                      <div class="ic">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="t">Send a file to the phone</div>
+                        <div class="s">Drop it here. It lands in Downloads/WinDeck on the phone.</div>
+                      </div>
+                      <div class="pick">Choose file</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="right-col">
+                  <div class="card">
+                    <h2>Pairing code</h2>
+                    <div class="keys"><b>4</b><b>8</b><b>2</b><b>9</b><b>1</b><b>7</b></div>
+                    <div class="keynote"><span>Typed once on the phone.</span><a href="#">New code</a></div>
+                  </div>
+
+                  <div class="card">
+                    <h2>Machine load</h2>
+                    <div class="meter">
+                      <div class="row"><span>CPU</span><b>42%</b></div>
+                      <div class="track"><i style="width: 42%"></i></div>
+                    </div>
+                    <div class="meter">
+                      <div class="row"><span>Memory</span><b>61%</b></div>
+                      <div class="track"><i style="width: 61%"></i></div>
+                    </div>
+                    <div class="meter">
+                      <div class="row"><span>Network</span><b>1.2 MB/s</b></div>
+                      <div class="track"><i style="width: 22%"></i></div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h2>Now playing</h2>
+                    <div class="np">
+                      <div class="art"></div>
+                      <div>
+                        <div class="t">Midnight Drive</div>
+                        <div class="s">Spotify · 1:02</div>
+                      </div>
+                      <div class="ctl">
+                        <i><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14l-11-7z" /></svg></i>
+                        <i class="play"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h4v16H7zM13 4h4v16h-4z" /></svg></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h2>Recent transfers</h2>
+                    <div class="transfer">
+                      <div class="fi">PDF</div>
+                      <div style="min-width: 0"><div class="nm">design-review.pdf</div><div class="sz">2.4 MB</div></div>
+                      <div class="dir up">to PC</div>
+                    </div>
+                    <div class="transfer">
+                      <div class="fi">MP4</div>
+                      <div style="min-width: 0"><div class="nm">demo-clip.mp4</div><div class="sz">18 MB</div></div>
+                      <div class="dir">to phone</div>
+                    </div>
+                    <div class="transfer">
+                      <div class="fi">PNG</div>
+                      <div style="min-width: 0"><div class="nm">screenshot-3.png</div><div class="sz">640 KB</div></div>
+                      <div class="dir up">to PC</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>Windows</b> Dashboard, glass over the wallpaper</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>WinDeck — Product Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-400.woff2') format('woff2');
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-600.woff2') format('woff2');
+        font-weight: 600;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-800.woff2') format('woff2');
+        font-weight: 800;
+        font-display: block;
+      }
+
+      :root {
+        --ground: #05060a;
+        --panel: #0d1120;
+        --panel-2: #141a2e;
+        --line: rgba(148, 163, 184, 0.16);
+        --ink: #f8fafc;
+        --muted: #a7b2c4;
+        --cyan: #22d3ee;
+        --blue: #0078d4;
+        --green: #34d399;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .scene {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 120px;
+      }
+
+      /* ---------- background ---------- */
+      .bg {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .scene {
+        z-index: 2;
+      }
+      .bg-grid {
+        position: absolute;
+        inset: -10%;
+        background-image: linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 72%);
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(120px);
+      }
+      .glow-a {
+        width: 760px;
+        height: 760px;
+        left: -120px;
+        top: -180px;
+        background: rgba(0, 120, 212, 0.34);
+      }
+      .glow-b {
+        width: 820px;
+        height: 820px;
+        right: -180px;
+        bottom: -260px;
+        background: rgba(34, 211, 238, 0.2);
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(3, 4, 8, 0.86) 100%);
+      }
+
+      /* ---------- shared type ---------- */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        background: rgba(34, 211, 238, 0.08);
+        color: #cffafe;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+      }
+      .display {
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 0.96;
+      }
+      .line {
+        display: block;
+      }
+      .lede {
+        color: var(--muted);
+        font-size: 28px;
+        line-height: 1.5;
+        max-width: 780px;
+      }
+      .accent {
+        background: linear-gradient(120deg, var(--cyan), #60a5fa 55%, var(--blue));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* ---------- scene 1 ---------- */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 34px;
+      }
+      .hero h1 {
+        font-size: 132px;
+      }
+      .hero .lede {
+        text-align: center;
+      }
+
+      /* ---------- scene 2 : phone ---------- */
+      .s2 {
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        gap: 90px;
+        align-items: center;
+        width: 100%;
+      }
+      .s2-copy h2 {
+        font-size: 76px;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        margin-bottom: 34px;
+      }
+      .bullets {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        max-width: 640px;
+      }
+      .bullets li {
+        list-style: none;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        font-size: 25px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .bullets b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .tick {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        margin-top: 4px;
+        border-radius: 8px;
+        border: 1px solid rgba(34, 211, 238, 0.45);
+        background: rgba(34, 211, 238, 0.12);
+        display: grid;
+        place-items: center;
+        color: var(--cyan);
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .phone-wrap {
+        display: flex;
+        justify-content: center;
+      }
+      .phone {
+        position: relative;
+        width: 400px;
+        height: 780px;
+        border-radius: 52px;
+        padding: 14px;
+        background: linear-gradient(160deg, #232b42, #0b0f1a 55%);
+        box-shadow: 0 50px 120px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.22),
+          0 0 90px rgba(0, 120, 212, 0.28);
+      }
+      .phone-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 40px;
+        background: radial-gradient(circle at 50% 0%, #131a2c, #080b14 60%);
+        overflow: hidden;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .notch {
+        width: 110px;
+        height: 22px;
+        border-radius: 999px;
+        background: #04060c;
+        margin: 0 auto 4px;
+      }
+      .ph-status {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 600;
+        color: #8f9bb0;
+      }
+      .ph-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .ph-head .who {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .ph-head .state {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--green);
+        font-weight: 600;
+      }
+      .ph-banner {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(34, 211, 238, 0.3);
+        background: rgba(34, 211, 238, 0.1);
+        font-size: 12.5px;
+        color: #cffafe;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .tile {
+        aspect-ratio: 1 / 1;
+        border-radius: 16px;
+        background: linear-gradient(155deg, rgba(148, 163, 184, 0.16), rgba(148, 163, 184, 0.05));
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .tile svg {
+        width: 24px;
+        height: 24px;
+        stroke: #dbeafe;
+        stroke-width: 1.8;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tile span {
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #93a1b8;
+      }
+      .tile.hot {
+        background: linear-gradient(155deg, rgba(34, 211, 238, 0.34), rgba(0, 120, 212, 0.22));
+        border-color: rgba(34, 211, 238, 0.5);
+      }
+      .tile.hot span {
+        color: #e0f7ff;
+      }
+      .pages {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: auto;
+      }
+      .pages i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(148, 163, 184, 0.35);
+      }
+      .pages i.on {
+        background: var(--cyan);
+        width: 26px;
+        border-radius: 999px;
+      }
+
+      /* ---------- scene 3 : dashboard ---------- */
+      .s3 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        width: 100%;
+      }
+      .s3-head {
+        text-align: center;
+      }
+      .s3-head h2 {
+        font-size: 54px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .s3-head p {
+        color: var(--muted);
+        font-size: 21px;
+        margin-top: 10px;
+      }
+      .win {
+        width: 1240px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: linear-gradient(180deg, #0e1322, #090c16);
+        box-shadow: 0 60px 140px rgba(0, 0, 0, 0.72), 0 0 100px rgba(0, 120, 212, 0.16);
+      }
+      .win-bar {
+        height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(20, 26, 46, 0.7);
+      }
+      .win-bar i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #33405c;
+      }
+      .win-bar span {
+        margin-left: 10px;
+        font-size: 13px;
+        color: #8f9bb0;
+        font-weight: 600;
+      }
+      .win-body {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        min-height: 400px;
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        padding: 22px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .side div {
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #8b97ad;
+        font-weight: 600;
+      }
+      .side div.on {
+        background: rgba(0, 120, 212, 0.2);
+        color: #bfe6ff;
+        border: 1px solid rgba(0, 120, 212, 0.4);
+      }
+      .main {
+        padding: 26px 28px;
+      }
+      .main-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+      .main-top h3 {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .connected {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 15px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        color: #a7f3d0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 300px 1fr 1fr;
+        gap: 14px;
+      }
+      .card {
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(20, 26, 46, 0.66);
+        padding: 16px;
+      }
+      .card h4 {
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #7d8aa2;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .otp {
+        display: flex;
+        gap: 7px;
+      }
+      .otp b {
+        flex: 1;
+        text-align: center;
+        padding: 11px 0;
+        border-radius: 9px;
+        background: rgba(5, 6, 10, 0.66);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--cyan);
+      }
+      .otp-note {
+        font-size: 11.5px;
+        color: #7d8aa2;
+        margin-top: 10px;
+      }
+      .gauge {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .gauge svg {
+        width: 74px;
+        height: 74px;
+        transform: rotate(-90deg);
+      }
+      .gauge .ring-bg {
+        stroke: rgba(148, 163, 184, 0.18);
+      }
+      .gauge .ring-fg {
+        stroke: var(--cyan);
+      }
+      .gauge .val {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .gauge .lbl {
+        font-size: 12px;
+        color: #8b97ad;
+      }
+      .window-now {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .window-now small {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #8b97ad;
+        margin-top: 5px;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .media {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cover {
+        width: 54px;
+        height: 54px;
+        border-radius: 10px;
+        background: linear-gradient(140deg, #22d3ee, #0078d4);
+      }
+      .media .t {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .media .a {
+        font-size: 12.5px;
+        color: #8b97ad;
+        margin-top: 3px;
+      }
+      .bar {
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        margin-top: 12px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        transform-origin: left center;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--cyan), var(--blue));
+      }
+      .dropzone {
+        border: 2px dashed rgba(34, 211, 238, 0.42);
+        border-radius: 14px;
+        background: rgba(34, 211, 238, 0.06);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-align: center;
+        padding: 18px;
+      }
+      .dropzone .dz-title {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .dropzone .dz-sub {
+        font-size: 11.5px;
+        color: #8b97ad;
+      }
+      .up-arrow {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(34, 211, 238, 0.16);
+        border: 1px solid rgba(34, 211, 238, 0.4);
+        display: grid;
+        place-items: center;
+        color: var(--cyan);
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      /* ---------- scene 4 : control ---------- */
+      .s4 {
+        display: grid;
+        grid-template-columns: 560px 1fr;
+        gap: 70px;
+        align-items: center;
+        width: 100%;
+      }
+      .s4 h2 {
+        font-size: 66px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.04;
+        margin-bottom: 26px;
+      }
+      .s4 p {
+        color: var(--muted);
+        font-size: 24px;
+        line-height: 1.55;
+        max-width: 520px;
+      }
+      .monitor {
+        position: relative;
+        width: 980px;
+        height: 570px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: linear-gradient(150deg, #131a2c, #080b14);
+        box-shadow: 0 50px 120px rgba(0, 0, 0, 0.7);
+        overflow: hidden;
+      }
+      .monitor-bar {
+        height: 40px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+      }
+      .monitor-bar i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #33405c;
+      }
+      .monitor-body {
+        padding: 26px;
+        display: grid;
+        grid-template-columns: 1fr 260px;
+        gap: 22px;
+      }
+      .slide {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: linear-gradient(160deg, rgba(34, 211, 238, 0.14), rgba(0, 120, 212, 0.1));
+        padding: 24px;
+        height: 420px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .slide .st {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .slide .st2 {
+        color: #9fb0c8;
+        font-size: 16px;
+      }
+      .slide-lines {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .slide-lines i {
+        display: block;
+        height: 9px;
+        border-radius: 999px;
+        background: rgba(226, 243, 255, 0.22);
+      }
+      .ctrls {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ctrl {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(20, 26, 46, 0.7);
+        padding: 14px;
+      }
+      .ctrl .cl {
+        font-size: 11.5px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #7d8aa2;
+        font-weight: 700;
+      }
+      .ctrl .track {
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.24);
+        margin-top: 11px;
+        overflow: hidden;
+      }
+      .ctrl .track i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        transform-origin: left center;
+        background: linear-gradient(90deg, var(--cyan), var(--blue));
+      }
+      .cursor {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 26px;
+        height: 26px;
+        z-index: 5;
+      }
+      .cursor svg {
+        width: 26px;
+        height: 26px;
+        fill: #ffffff;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+      }
+      .click-ring {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 2px solid rgba(34, 211, 238, 0.9);
+        opacity: 0;
+      }
+
+      /* ---------- scene 5 : dropzone ---------- */
+      .s5 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 34px;
+        width: 100%;
+      }
+      .s5-head {
+        text-align: center;
+      }
+      .s5-head h2 {
+        font-size: 58px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .s5-head p {
+        color: var(--muted);
+        font-size: 21px;
+        margin-top: 10px;
+      }
+      .flow {
+        position: relative;
+        display: grid;
+        grid-template-columns: 360px 1fr 360px;
+        align-items: center;
+        gap: 40px;
+        width: 100%;
+        max-width: 1480px;
+      }
+      .flow-phone {
+        width: 300px;
+        height: 560px;
+        border-radius: 40px;
+        padding: 12px;
+        background: linear-gradient(160deg, #232b42, #0b0f1a 55%);
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.2);
+        justify-self: center;
+      }
+      .flow-screen {
+        width: 100%;
+        height: 100%;
+        border-radius: 30px;
+        background: radial-gradient(circle at 50% 0%, #141b2e, #070a12 60%);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .fs-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .fs-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(20, 26, 46, 0.8);
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .fs-card .ic {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: rgba(34, 211, 238, 0.16);
+        color: var(--cyan);
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .fs-card .nm {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .fs-card .sz {
+        font-size: 10.5px;
+        color: #8b97ad;
+        margin-top: 2px;
+      }
+      .lane {
+        position: relative;
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .lane-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent);
+      }
+      .lane-label {
+        position: absolute;
+        top: 30px;
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7d8aa2;
+        font-weight: 700;
+      }
+      .filecard {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: linear-gradient(150deg, #1b2440, #0d1220);
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        z-index: 4;
+      }
+      .filecard .ic {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: rgba(34, 211, 238, 0.18);
+        color: var(--cyan);
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .filecard .nm {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .filecard .sz {
+        font-size: 11.5px;
+        color: #8b97ad;
+        margin-top: 3px;
+      }
+      .pc-panel {
+        width: 360px;
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: linear-gradient(180deg, #0e1322, #090c16);
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65);
+        overflow: hidden;
+        justify-self: center;
+      }
+      .pc-head {
+        height: 38px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 14px;
+        font-size: 12px;
+        color: #8f9bb0;
+        font-weight: 600;
+      }
+      .pc-head i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #33405c;
+      }
+      .pc-body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 300px;
+      }
+      .pc-body .path {
+        font-size: 11.5px;
+        color: #7d8aa2;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 11px;
+        border: 1px solid rgba(52, 211, 153, 0.36);
+        background: rgba(52, 211, 153, 0.13);
+        color: #a7f3d0;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      /* ---------- scene 6 ---------- */
+      .s6 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 26px;
+      }
+      .s6 .big {
+        font-size: 92px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.08;
+      }
+      .s6 .big .dim {
+        color: #56637b;
+      }
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .logo {
+        width: 76px;
+        height: 76px;
+        border-radius: 20px;
+        background: linear-gradient(150deg, var(--cyan), var(--blue));
+        display: grid;
+        place-items: center;
+        box-shadow: 0 18px 50px rgba(0, 120, 212, 0.45);
+      }
+      .logo i {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #05060a;
+      }
+      .wordmark b {
+        font-size: 62px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      .url {
+        font-size: 26px;
+        color: var(--muted);
+        letter-spacing: 0.01em;
+      }
+      .url b {
+        color: var(--cyan);
+        font-weight: 600;
+      }
+      .free {
+        display: inline-flex;
+        gap: 12px;
+        align-items: center;
+        padding: 11px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(20, 26, 46, 0.7);
+        color: #b8c4d8;
+        font-size: 17px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="bg">
+        <div class="bg-grid" id="bg-grid" data-layout-allow-overflow></div>
+        <div class="glow glow-a" id="glow-a" data-layout-allow-overflow></div>
+        <div class="glow glow-b" id="glow-b" data-layout-allow-overflow></div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- ============ 1. HOOK ============ -->
+      <section class="clip scene" data-start="0" data-duration="6.4" data-track-index="1">
+        <div class="hero" id="s1">
+          <div class="pill" id="s1-pill"><span class="dot"></span> Windows + Android · local Wi-Fi</div>
+          <h1 class="display">
+            <span class="line" id="s1-l1">Your phone</span>
+            <span class="line accent" id="s1-l2">is the deck.</span>
+          </h1>
+          <p class="lede" id="s1-lede">
+            Control your PC with the screen you already hold. No extra hardware, no cloud,
+            no subscription.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ 2. PHONE DECK ============ -->
+      <section class="clip scene" data-start="6.4" data-duration="11" data-track-index="2">
+        <div class="s2">
+          <div class="s2-copy">
+            <div class="pill" id="s2-pill" style="margin-bottom: 26px">
+              <span class="dot"></span> Live over your own network
+            </div>
+            <h2 id="s2-head">A deck that knows which app you're in.</h2>
+            <ul class="bullets">
+              <li id="s2-b1">
+                <span class="tick">1</span>
+                <span><b>Custom tile pages.</b> Drag, drop, and group the shortcuts you use every day.</span>
+              </li>
+              <li id="s2-b2">
+                <span class="tick">2</span>
+                <span><b>Contextual switching.</b> Chrome focused? The browser page appears by itself.</span>
+              </li>
+              <li id="s2-b3">
+                <span class="tick">3</span>
+                <span><b>Instant actions.</b> One tap fires a real keystroke or app launch on the PC.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="phone" id="s2-phone" data-layout-ignore>
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="ph-status"><span>9:41</span><span>Wi-Fi · 82%</span></div>
+                <div class="ph-head">
+                  <div class="who">Living Room PC</div>
+                  <div class="state"><span class="dot"></span> Connected</div>
+                </div>
+                <div class="ph-banner" id="s2-banner">Chrome is focused — page switched</div>
+
+                <div id="s2-grid-default">
+                  <div class="grid">
+                    <div class="tile hot" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" /><path d="M4 10h16" /></svg>
+                      <span>Desktop</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                      <span>Play</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10z" /><path d="M17 9a4 4 0 010 6" /></svg>
+                      <span>Volume</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /><circle cx="12" cy="12" r="4" /></svg>
+                      <span>Bright</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="3" /><path d="M12 7v10" /></svg>
+                      <span>Air mouse</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M4 4h16v10H4z" /><path d="M9 20h6M12 14v6" /></svg>
+                      <span>Slides</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8 6 8-6" /></svg>
+                      <span>DropZone</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z" /></svg>
+                      <span>Macro</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8" /></svg>
+                      <span>Notes</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" /><path d="M9 12l2 2 4-4" /></svg>
+                      <span>Tasks</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></svg>
+                      <span>Apps</span>
+                    </div>
+                    <div class="tile" data-tile>
+                      <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><path d="M9 12h6" /></svg>
+                      <span>Power</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="s2-grid-context">
+                  <div class="grid">
+                    <div class="tile hot" data-tile2>
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c3 3 3 13 0 16" /></svg>
+                      <span>New tab</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      <span>Forward</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                      <span>Back</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M4 9h16" /></svg>
+                      <span>Tabs</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg>
+                      <span>Full</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                      <span>Zoom in</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+                      <span>Zoom out</span>
+                    </div>
+                    <div class="tile" data-tile2>
+                      <svg viewBox="0 0 24 24"><path d="M6 4v16l12-8z" /></svg>
+                      <span>Reopen</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pages"><i class="on"></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. DASHBOARD ============ -->
+      <section class="clip scene" data-start="17.4" data-duration="11" data-track-index="3">
+        <div class="s3">
+          <div class="s3-head">
+            <h2 id="s3-head">The PC side stays out of your way.</h2>
+            <p id="s3-sub">Pair once with a 6-digit code. Everything after that is silent.</p>
+          </div>
+
+          <div class="win" id="s3-win" data-layout-ignore>
+            <div class="win-bar"><i></i><i></i><i></i><span>WinDeck — Dashboard</span></div>
+            <div class="win-body">
+              <div class="side">
+                <div class="on">Dashboard</div>
+                <div>Layout editor</div>
+                <div>Clipboard</div>
+                <div>Settings</div>
+              </div>
+              <div class="main">
+                <div class="main-top">
+                  <h3>Dashboard</h3>
+                  <div class="connected"><span class="dot"></span> Connected · Galaxy S23</div>
+                </div>
+
+                <div class="cards">
+                  <div class="card">
+                    <h4>Pairing code</h4>
+                    <div class="otp">
+                      <b id="otp1">4</b><b id="otp2">8</b><b id="otp3">2</b><b id="otp4">9</b
+                      ><b id="otp5">1</b><b id="otp6">7</b>
+                    </div>
+                    <div class="otp-note">Shown on the PC, typed on the phone</div>
+                  </div>
+
+                  <div class="card">
+                    <h4>System</h4>
+                    <div class="gauge">
+                      <svg viewBox="0 0 120 120">
+                        <circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="10" fill="none" />
+                        <circle
+                          id="ring-cpu"
+                          class="ring-fg"
+                          cx="60"
+                          cy="60"
+                          r="52"
+                          stroke-width="10"
+                          fill="none"
+                          stroke-linecap="round"
+                          stroke-dasharray="326.7"
+                        />
+                      </svg>
+                      <div>
+                        <div class="val" id="cpu-val">42%</div>
+                        <div class="lbl">CPU</div>
+                      </div>
+                      <div style="margin-left: 10px">
+                        <div class="val" id="ram-val">61%</div>
+                        <div class="lbl">RAM</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h4>Active window</h4>
+                    <div class="window-now">
+                      chrome.exe
+                      <small>YouTube — Product Demo</small>
+                    </div>
+                    <div class="pill" style="padding: 6px 12px; font-size: 11.5px">Page: Browser</div>
+                  </div>
+                </div>
+
+                <div class="row2">
+                  <div class="card media">
+                    <div class="cover"></div>
+                    <div style="flex: 1">
+                      <div class="t">Now playing on PC</div>
+                      <div class="a">Midnight Drive · 2:41</div>
+                      <div class="bar"><i id="media-bar"></i></div>
+                    </div>
+                  </div>
+                  <div class="dropzone">
+                    <div class="up-arrow">↑</div>
+                    <div class="dz-title">Send to Phone</div>
+                    <div class="dz-sub">Pick a file — it lands in Downloads/WinDeck</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. CONTROL ============ -->
+      <section class="clip scene" data-start="28.4" data-duration="11" data-track-index="4">
+        <div class="s4">
+          <div>
+            <div class="pill" id="s4-pill" style="margin-bottom: 24px"><span class="dot"></span> Zero extra gear</div>
+            <h2 id="s4-head">Air mouse, clicker, and volume knob.</h2>
+            <p id="s4-copy">
+              Tilt the phone to move the cursor. Tap to click, swipe to scroll. Run a macro or fire a
+              system action without leaving the sofa.
+            </p>
+          </div>
+
+          <div class="monitor" id="s4-monitor" data-layout-ignore>
+            <div class="monitor-bar"><i></i><i></i><i></i></div>
+            <div class="monitor-body">
+              <div class="slide">
+                <div class="st">Q4 Review</div>
+                <div class="st2">Product demo · slide 4 of 12</div>
+                <div class="slide-lines">
+                  <i style="width: 82%"></i>
+                  <i style="width: 64%"></i>
+                  <i style="width: 74%"></i>
+                </div>
+              </div>
+              <div class="ctrls">
+                <div class="ctrl">
+                  <div class="cl">Volume</div>
+                  <div class="track"><i id="vol-fill"></i></div>
+                </div>
+                <div class="ctrl">
+                  <div class="cl">Brightness</div>
+                  <div class="track"><i id="bright-fill"></i></div>
+                </div>
+                <div class="ctrl">
+                  <div class="cl">Mouse</div>
+                  <div class="track"><i id="mouse-fill"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="click-ring" id="click-ring" data-layout-allow-overflow></div>
+            <div class="cursor" id="cursor" data-layout-allow-overflow>
+              <svg viewBox="0 0 24 24"><path d="M5 2l14 9-6 1 3 7-3 1-3-7-5 4z" /></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. DROPZONE ============ -->
+      <section class="clip scene" data-start="39.4" data-duration="11" data-track-index="5">
+        <div class="s5">
+          <div class="s5-head">
+            <h2 id="s5-head">Files move both ways.</h2>
+            <p id="s5-sub">No cable, no chat app, no cloud upload in between.</p>
+          </div>
+
+          <div class="flow">
+            <div class="flow-phone" id="s5-phone" data-layout-ignore>
+              <div class="flow-screen">
+                <div class="fs-title">DropZone</div>
+                <div class="fs-card">
+                  <div class="ic">↑</div>
+                  <div>
+                    <div class="nm">Pick a file</div>
+                    <div class="sz">Phone → PC</div>
+                  </div>
+                </div>
+                <div class="fs-card" id="s5-phone-incoming">
+                  <div class="ic">↓</div>
+                  <div>
+                    <div class="nm">Incoming…</div>
+                    <div class="sz">waiting for PC</div>
+                  </div>
+                </div>
+                <div class="toast" id="s5-phone-toast">Saved to Downloads/WinDeck</div>
+              </div>
+            </div>
+
+            <div class="lane">
+              <div class="lane-label" id="s5-lane-label">Phone ⇄ PC</div>
+              <div class="lane-line"></div>
+              <div class="filecard" id="file1">
+                <div class="ic">↑</div>
+                <div>
+                  <div class="nm">design-review.pdf</div>
+                  <div class="sz">2.4 MB · to PC</div>
+                </div>
+              </div>
+              <div class="filecard" id="file2">
+                <div class="ic">↓</div>
+                <div>
+                  <div class="nm">demo-clip.mp4</div>
+                  <div class="sz">18 MB · to phone</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pc-panel" id="s5-pc" data-layout-ignore>
+              <div class="pc-head"><i></i><i></i><i></i> Downloads\WinDeck</div>
+              <div class="pc-body">
+                <div class="path">C:\Users\you\Downloads\WinDeck</div>
+                <div class="toast" id="s5-pc-toast">Received · revealed in Explorer</div>
+                <div class="fs-card">
+                  <div class="ic">PDF</div>
+                  <div>
+                    <div class="nm">design-review.pdf</div>
+                    <div class="sz">saved just now</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. CLOSE ============ -->
+      <section class="clip scene" data-start="50.4" data-duration="9.6" data-track-index="6">
+        <div class="s6">
+          <div class="big">
+            <span class="line" id="s6-a">No cloud.</span>
+            <span class="line dim" id="s6-b">No hardware.</span>
+            <span class="line accent" id="s6-c">Just your Wi-Fi.</span>
+          </div>
+
+          <div class="wordmark" id="s6-mark">
+            <div class="logo"><i></i></div>
+            <b>WinDeck</b>
+          </div>
+
+          <div class="url" id="s6-url">Free for Windows + Android · <b>windeck-app.vercel.app</b></div>
+          <div class="free" id="s6-free">Local-first · Encrypted pairing · Open source</div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- ambient background ----
+      tl.fromTo('#glow-a', { x: 0, y: 0 }, { x: 120, y: 90, duration: 60, ease: 'none' }, 0);
+      tl.fromTo('#glow-b', { x: 0, y: 0 }, { x: -140, y: -70, duration: 60, ease: 'none' }, 0);
+      tl.fromTo('#bg-grid', { opacity: 0.5 }, { opacity: 0.9, duration: 60, ease: 'none' }, 0);
+
+      // ---- scene 1: hook ----
+      // Frame 0 stays readable (social thumbnail): the headline is already on screen
+      // and only slides up, so the opening frame is never empty.
+      tl.fromTo('#s1-l1', { y: 56 }, { y: 0, duration: 0.9, ease: 'power4.out' }, 0);
+      tl.fromTo('#s1-l2', { y: 56 }, { y: 0, duration: 0.9, ease: 'power4.out' }, 0.14);
+      tl.fromTo('#s1-pill', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.3);
+      tl.fromTo('#s1-lede', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 1.0);
+      tl.to('#s1', { y: -40, opacity: 0, duration: 0.7, ease: 'power2.in' }, 5.6);
+
+      // ---- scene 2: phone deck ----
+      tl.fromTo('#s2-pill', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 6.9);
+      tl.fromTo('#s2-head', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' }, 7.1);
+      tl.fromTo('#s2-b1', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 7.7);
+      tl.fromTo('#s2-b2', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 8.1);
+      tl.fromTo('#s2-b3', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 8.5);
+
+      tl.fromTo('#s2-phone', { y: 60, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 7.0);
+      tl.fromTo('[data-tile]', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out' }, 7.8);
+
+      // contextual page swap
+      tl.fromTo('#s2-banner', { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 11.4);
+      tl.to('#s2-grid-default', { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, 11.6);
+      tl.fromTo('#s2-grid-context', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.inOut' }, 11.9);
+      tl.fromTo('[data-tile2]', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.04, ease: 'power2.out' }, 11.95);
+      tl.to('#s2-b2', { color: '#f8fafc', duration: 0.4 }, 12.0);
+
+      tl.to('#s2-phone', { y: -30, opacity: 0, duration: 0.7, ease: 'power2.in' }, 16.5);
+
+      // ---- scene 3: dashboard ----
+      tl.fromTo('#s3-head', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 17.8);
+      tl.fromTo('#s3-sub', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 18.0);
+      tl.fromTo('#s3-win', { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 18.2);
+
+      tl.fromTo('#otp1', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 18.9);
+      tl.fromTo('#otp2', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 19.0);
+      tl.fromTo('#otp3', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 19.1);
+      tl.fromTo('#otp4', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 19.2);
+      tl.fromTo('#otp5', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 19.3);
+      tl.fromTo('#otp6', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 19.4);
+
+      tl.fromTo('#ring-cpu', { strokeDashoffset: 326.7 }, { strokeDashoffset: 189.5, duration: 1.6, ease: 'power2.out' }, 19.8);
+      tl.fromTo('#ring-cpu', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 19.6);
+      tl.fromTo('#media-bar', { scaleX: 0.1 }, { scaleX: 0.62, duration: 1.4, ease: 'power2.out' }, 20.2);
+
+      tl.to('.s3-head', { opacity: 0.25, duration: 0.6 }, 22.6);
+      tl.to('#s3-win', { y: -24, scale: 1.03, duration: 3.4, ease: 'power1.inOut' }, 22.6);
+      tl.to('#s3-win', { y: -40, opacity: 0, duration: 0.7, ease: 'power2.in' }, 27.4);
+
+      // ---- scene 4: control ----
+      tl.fromTo('#s4-pill', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 28.9);
+      tl.fromTo('#s4-head', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' }, 29.1);
+      tl.fromTo('#s4-copy', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 29.4);
+      tl.fromTo('#s4-monitor', { y: 60, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 29.2);
+
+      tl.fromTo(
+        '#cursor',
+        { x: 690, y: 470, opacity: 0 },
+        { x: 690, y: 470, opacity: 1, duration: 0.3 },
+        30.2
+      );
+      tl.to('#cursor', { x: 560, y: 300, duration: 0.9, ease: 'power2.inOut' }, 30.5);
+      tl.to('#cursor', { x: 320, y: 250, duration: 1.0, ease: 'power2.inOut' }, 31.5);
+      tl.to('#cursor', { x: 210, y: 330, duration: 0.8, ease: 'power2.inOut' }, 32.6);
+      tl.set('#click-ring', { opacity: 0 }, 0);
+      tl.fromTo(
+        '#click-ring',
+        { x: 210, y: 330, scale: 0.4, opacity: 0.95 },
+        {
+          x: 210,
+          y: 330,
+          scale: 1.2,
+          opacity: 0,
+          duration: 0.7,
+          ease: 'power2.out',
+          immediateRender: false,
+        },
+        33.4
+      );
+
+      tl.fromTo('#vol-fill', { scaleX: 0.32 }, { scaleX: 0.78, duration: 1.2, ease: 'power2.out' }, 33.9);
+      tl.fromTo('#bright-fill', { scaleX: 0.5 }, { scaleX: 0.66, duration: 1.0, ease: 'power2.out' }, 34.4);
+      tl.fromTo('#mouse-fill', { scaleX: 0.15 }, { scaleX: 0.92, duration: 1.6, ease: 'power2.out' }, 34.2);
+
+      tl.to('#s4-monitor', { y: -30, opacity: 0, duration: 0.7, ease: 'power2.in' }, 38.6);
+
+      // ---- scene 5: dropzone ----
+      tl.fromTo('#s5-head', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 39.8);
+      tl.fromTo('#s5-sub', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 40.0);
+      tl.fromTo('#s5-phone', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 40.1);
+      tl.fromTo('#s5-pc', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 40.2);
+
+      // file 1: phone -> PC
+      tl.fromTo('#file1', { x: -240, y: 40, opacity: 0, scale: 0.9 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 41.2);
+      tl.to('#file1', { x: 300, y: -30, opacity: 0, scale: 0.86, duration: 0.9, ease: 'power2.in' }, 42.6);
+      tl.fromTo('#s5-pc-toast', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 43.4);
+
+      // file 2: PC -> phone
+      tl.fromTo('#file2', { x: 300, y: -40, opacity: 0, scale: 0.9 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 44.4);
+      tl.to('#file2', { x: -300, y: 36, opacity: 0, scale: 0.86, duration: 0.9, ease: 'power2.in' }, 46.0);
+      tl.fromTo('#s5-phone-toast', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 46.9);
+      tl.to('#s5-lane-label', { color: '#22d3ee', duration: 0.5 }, 42.4);
+
+      tl.to('#s5-phone', { x: -30, opacity: 0, duration: 0.7, ease: 'power2.in' }, 49.2);
+      tl.to('#s5-pc', { x: 30, opacity: 0, duration: 0.7, ease: 'power2.in' }, 49.2);
+
+      // ---- scene 6: close ----
+      tl.fromTo('#s6-a', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' }, 50.9);
+      tl.fromTo('#s6-b', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' }, 51.5);
+      tl.fromTo('#s6-c', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' }, 52.1);
+      tl.fromTo('#s6-mark', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 53.6);
+      tl.fromTo('#s6-url', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 54.3);
+      tl.fromTo('#s6-free', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 54.8);
+
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
