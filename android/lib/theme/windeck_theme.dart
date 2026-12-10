@@ -52,6 +52,16 @@ class Wd {
   /// Page background. True black on OLED, a soft paper grey in light mode.
   static Color get bg => isLight ? const Color(0xFFF2F4F9) : const Color(0xFF000000);
 
+  // ------------------------------------------------------- immersive media
+  // The Media Hub draws over album art, so it keeps a dark canvas with white
+  // labels in both themes. A light canvas would hide the text on bright art.
+  static Color get mediaCanvas =>
+      isLight ? const Color(0xFF141418) : const Color(0xFF0B0B0E);
+  static Color get mediaScrimTop => const Color(0x57000000);
+  static Color get mediaScrimHigh => const Color(0x0F000000);
+  static Color get mediaScrimMid => const Color(0x47000000);
+  static Color get mediaScrimLow => const Color(0xB8000000);
+
   /// Sheets, dialogs and panels that must sit above the ground.
   static Color get surface => isLight ? const Color(0xFFFFFFFF) : const Color(0xFF0A0A0B);
   static Color get surfaceRaised =>

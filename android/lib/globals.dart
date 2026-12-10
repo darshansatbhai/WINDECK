@@ -1,3 +1,3 @@
 ﻿class Globals {
-  static String appVersion = "2.6.2";
+  static String appVersion = "2.6.3";
 }

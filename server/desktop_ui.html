@@ -449,10 +449,13 @@
                                         <path d="M6 5h2v14H6zM20 5v14l-11-7z"></path>
                                     </svg>
                                 </button>
-                                <button onclick="executeMedia('media-play-pause')"
-                                    class="w-12 h-12 rounded-full bg-[#0a84ff] text-white hover:bg-blue-500 flex items-center justify-center transition-all shadow-[0_8px_24px_-8px_rgba(10,132,255,0.8)]"
+                                <button onclick="executeMedia('media-play-pause')" id="np-play-btn"
+                                    class="w-12 h-12 rounded-full bg-[#0a84ff] text-white hover:bg-blue-500 flex items-center justify-center transition-all active:scale-90 shadow-[0_8px_24px_-8px_rgba(10,132,255,0.8)]"
                                     title="Play / Pause">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <svg id="np-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M8 5v14l11-7z"></path>
+                                    </svg>
+                                    <svg id="np-icon-pause" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                                         <path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"></path>
                                     </svg>
                                 </button>
@@ -1329,7 +1332,7 @@
                 getHostname: function () { return 'DESKTOP-PC'; },
                 getLocalIPs: function () { return ['192.168.1.42']; },
                 selectFile: async function () { return null; },
-                getAppVersion: async function () { return '2.6.2'; },
+                getAppVersion: async function () { return '2.6.3'; },
                 getPathForFile: function () { return ''; }
             };
         }
@@ -1821,7 +1824,23 @@
             if (window.electronAPI) window.electronAPI.send('execute-system-action', action);
         }
 
+        let npPlaying = false;
+
+        function paintMediaIcons() {
+            const play = document.getElementById('np-icon-play');
+            const pause = document.getElementById('np-icon-pause');
+            if (!play || !pause) return;
+            play.classList.toggle('hidden', npPlaying);
+            pause.classList.toggle('hidden', !npPlaying);
+        }
+
         function executeMedia(action) {
+            // Live feedback: flip the button at once, the media snapshot corrects
+            // it a moment later if the PC refused the key.
+            if (action === 'media-play-pause') {
+                npPlaying = !npPlaying;
+                paintMediaIcons();
+            }
             executeSystem(action);
         }
 
@@ -2401,24 +2420,36 @@
 
         // ============================ Now playing ============================
         ipcRenderer.on('media-update', (event, media) => {
-            if (!media) return;
             const titleEl = document.getElementById('np-title');
             const artistEl = document.getElementById('np-artist');
             const sourceEl = document.getElementById('np-source');
             const artEl = document.getElementById('np-art');
             if (!titleEl) return;
-            if (media.title) {
+
+            const hasTrack = !!(media && media.title);
+            if (!hasTrack) {
+                titleEl.textContent = 'Nothing playing';
+                artistEl.textContent = 'Start playback on your PC';
+                if (sourceEl) sourceEl.textContent = '—';
+                npPlaying = false;
+            } else {
                 titleEl.textContent = media.title;
                 artistEl.textContent = media.artist || 'Unknown artist';
+                if (sourceEl) {
+                    const app = (media.sourceApp || '').split('!').pop().replace(/\.exe$/i, '');
+                    sourceEl.textContent = app || '—';
+                }
+                npPlaying = media.isPlaying === true || media.playbackStatus === 4;
             }
-            if (sourceEl) {
-                const app = (media.sourceApp || '').split('!').pop().replace(/\.exe$/i, '');
-                sourceEl.textContent = app || '—';
-            }
+            paintMediaIcons();
+
             if (artEl) {
-                const playing = media.playbackStatus === 4;
-                artEl.classList.toggle('text-[#0a84ff]', playing);
-                artEl.classList.toggle('border-[#0a84ff]/30', playing);
+                artEl.classList.toggle('text-[#0a84ff]', npPlaying);
+                artEl.classList.toggle('border-[#0a84ff]/30', npPlaying);
+                if (hasTrack && media.thumbnail) {
+                    artEl.innerHTML = '<img src="' + media.thumbnail +
+                        '" alt="" class="w-full h-full object-cover rounded-2xl">';
+                }
             }
         });
 

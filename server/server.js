@@ -424,6 +424,8 @@ io.on('connection', (socket) => {
             // Automatically send app list upon successful authentication
             sendAppList(socket);
             sendLayout(socket);
+            // Send the current track so Media Hub is correct right after pairing.
+            if (lastMediaState) socket.emit('media-update', lastMediaState);
         } else {
             authFailures++;
             if (authFailures >= MAX_AUTH_FAILURES) {
@@ -548,7 +550,9 @@ function sendLayout(socket) {
 }
 
 // Start Monitors
+let lastMediaState = null;
 startMediaMonitor(io, (media) => {
+    lastMediaState = media;
     if (mediaCallback) mediaCallback(media);
 });
 startWindowMonitor(io);
