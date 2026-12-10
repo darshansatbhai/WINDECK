@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import { APP_VERSION, ANDROID_FILE, WINDOWS_FILE, RELEASE_BASE } from "@/lib/version";
 import Footer from "@/components/Footer";
 import { Download, Smartphone, ArrowRight, ShieldCheck, Zap, Laptop, Star, Play, Monitor, Wifi } from "lucide-react";
 
@@ -49,7 +50,7 @@ export default function Home() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </div>
-              <span>v2.4.0 — Stable Release</span>
+              <span>v{APP_VERSION} — Stable Release</span>
             </div>
 
             {/* Headline */}
@@ -173,7 +174,7 @@ export default function Home() {
             <div className="max-w-5xl mx-auto text-center">
               <div className="flex flex-col items-center gap-4 px-4 py-8 rounded-[2rem] border border-white/10 bg-white/5 backdrop-blur-md shadow-2xl mb-16">
                 <div className="flex items-center gap-2 px-5 py-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-semibold text-emerald-400 tracking-widest uppercase">
-                  Official Release v2.4.0
+                  Official Release v{APP_VERSION}
                 </div>
                 <h2 className="text-[32px] sm:text-[48px] font-extrabold tracking-tight mb-4">Ready to upgrade your setup?</h2>
                 <p className="text-gray-400 text-lg max-w-xl mx-auto">
@@ -187,7 +188,7 @@ export default function Home() {
                   <div className="flex items-center gap-3 mb-6 group-hover:text-[#5E6AD2] transition-colors">
                     <Monitor className="w-6 h-6 text-[#5E6AD2] group-hover:text-white" />
                     <span className="text-xl font-bold">WinDeck Server</span>
-                    <span className="ml-auto text-xs font-mono text-gray-500 bg-white/10 px-2 py-1 rounded">v2.4.0</span>
+                    <span className="ml-auto text-xs font-mono text-gray-500 bg-white/10 px-2 py-1 rounded">v{APP_VERSION}</span>
                   </div>
                   <div className="flex items-center justify-between mb-8">
                     <div>
@@ -199,7 +200,7 @@ export default function Home() {
                     </div>
                   </div>
                   <a
-                    href="https://github.com/darshansatbhai/WINDECK/releases/download/v2.4.0/WinDeck_Server_Setup.exe"
+                    href={`${RELEASE_BASE}/${WINDOWS_FILE}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-3 h-14 rounded-xl bg-[#5E6AD2] text-white text-lg font-semibold hover:bg-[#4f5bc4] transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_40px_rgba(94,106,210,0.5)] active:scale-[0.98]"
@@ -215,7 +216,7 @@ export default function Home() {
                   <div className="flex items-center gap-3 mb-6 group-hover:text-[#5E6AD2] transition-colors">
                     <Smartphone className="w-6 h-6 text-[#5E6AD2] group-hover:text-white" />
                     <span className="text-xl font-bold">WinDeck Mobile</span>
-                    <span className="ml-auto text-xs font-mono text-gray-500 bg-white/10 px-2 py-1 rounded">v2.4.0</span>
+                    <span className="ml-auto text-xs font-mono text-gray-500 bg-white/10 px-2 py-1 rounded">v{APP_VERSION}</span>
                   </div>
                   <div className="flex items-center justify-between mb-8">
                     <div>
@@ -227,7 +228,7 @@ export default function Home() {
                     </div>
                   </div>
                   <a
-                    href="https://github.com/darshansatbhai/WINDECK/releases/download/v2.4.0/WinDeck_App.apk"
+                    href={`${RELEASE_BASE}/${ANDROID_FILE}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-3 h-14 rounded-xl bg-white/5 border border-white/10 text-white text-lg font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300 transform hover:scale-[1.02] shadow-lg active:scale-[0.98]"
@@ -248,7 +249,7 @@ export default function Home() {
                 >
                   View all releases <ArrowRight className="w-4 h-4 inline ml-1" />
                 </a>
-                <p className="text-xs text-gray-500">Already installed? Check the changelog for v2.4.0 updates.</p>
+                <p className="text-xs text-gray-500">Already installed? Check the changelog for v{APP_VERSION} updates.</p>
               </div>
             </div>
           </div>

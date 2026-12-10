@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { APP_VERSION } from "@/lib/version";
 import {
   Volume2,
   VolumeX,
@@ -418,7 +419,7 @@ export default function InteractiveDeviceShowcase() {
                           Win<span className="text-[#5E6AD2]">Deck</span>
                         </span>
                         <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08] text-white/50 border border-white/5">
-                          v2.4.0
+                          v{APP_VERSION}
                         </span>
                       </div>
 
