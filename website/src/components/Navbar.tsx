@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Menu, X, Monitor, Smartphone, Sparkles } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
+import { APP_VERSION } from "@/lib/version";
 
 import Image from "next/image";
 
@@ -27,7 +28,7 @@ export default function Navbar() {
             win<span className="text-[#5E6AD2]">deck</span>
           </span>
           <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-white/[0.06] text-white/60 border border-white/10">
-            v2.4.0
+            v{APP_VERSION}
           </span>
         </a>
 

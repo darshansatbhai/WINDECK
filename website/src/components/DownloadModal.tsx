@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Download, Monitor, Smartphone, CheckCircle, ShieldCheck, FileCode, ExternalLink, Sparkles } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
+import { APP_VERSION, ANDROID_FILE, WINDOWS_FILE, RELEASE_BASE } from "@/lib/version";
 
 interface DownloadModalProps {
   isOpen: boolean;
@@ -24,7 +25,7 @@ export default function DownloadModal({
     setDownloadStarted(true);
     
     // Create direct download link to GitHub Releases
-    const url = `https://github.com/darshansatbhai/WINDECK/releases/download/v2.4.0/${filename}`;
+    const url = `${RELEASE_BASE}/${filename}`;
     window.open(url, "_blank");
 
     setTimeout(() => {
@@ -52,7 +53,7 @@ export default function DownloadModal({
         <div className="mb-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#5E6AD2]/40 bg-[#5E6AD2]/10 text-[11px] font-semibold text-[#8B97E8] mb-3">
             <Sparkles className="w-3 h-3 text-[#5E6AD2]" />
-            Official Release v2.4.0
+            Official Release v{APP_VERSION}
           </div>
           <h3 className="text-[26px] font-bold tracking-tight text-white">
             Download WinDeck
@@ -73,7 +74,7 @@ export default function DownloadModal({
             }`}
           >
             <Monitor className="w-4 h-4" />
-            <span>Windows PC (v2.4.0)</span>
+            <span>Windows PC (v{APP_VERSION})</span>
           </button>
           <button
             onClick={() => setPlatform("android")}
@@ -84,7 +85,7 @@ export default function DownloadModal({
             }`}
           >
             <Smartphone className="w-4 h-4" />
-            <span>Android (v2.4.0)</span>
+            <span>Android (v{APP_VERSION})</span>
           </button>
         </div>
 
@@ -100,20 +101,20 @@ export default function DownloadModal({
                 Automated installer with background system tray support and auto-start option.
               </p>
               <div className="text-[11px] text-white/30 font-mono">
-                WinDeck_Server_Setup_v2.4.0.exe · Windows 10 & 11 (64-bit)
+                {WINDOWS_FILE} · Windows 10 & 11 (64-bit)
               </div>
             </div>
 
             <div className="flex flex-col gap-2.5 pt-2">
               <button
-                onClick={() => handleDownload("WinDeck_Server_Setup_v2.4.0.exe")}
+                onClick={() => handleDownload(WINDOWS_FILE)}
                 disabled={downloadStarted}
                 className="w-full h-12 rounded-xl bg-[#5E6AD2] hover:bg-[#4f5bc4] text-white font-semibold text-[14px] flex items-center justify-center gap-2 glow-btn transition-all active:scale-[0.98]"
               >
                 {downloadStarted ? (
                   <>
                     <CheckCircle className="w-4 h-4 text-emerald-300" />
-                    <span>Download Started (v2.4.0)...</span>
+                    <span>Download Started (v{APP_VERSION})...</span>
                   </>
                 ) : (
                   <>
@@ -142,26 +143,26 @@ export default function DownloadModal({
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-white">WinDeck Mobile APK</span>
-                <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">v2.4.0</span>
+                <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">v{APP_VERSION}</span>
               </div>
               <p className="text-[12px] text-white/40">
                 Universal Android package. Supports phones and tablets running Android 8.0 or later.
               </p>
               <div className="text-[11px] text-white/30 font-mono">
-                WinDeck_App_v2.4.0.apk · Flutter Core Engine
+                {ANDROID_FILE} · Flutter Core Engine
               </div>
             </div>
 
             <div className="flex flex-col gap-2.5 pt-2">
               <button
-                onClick={() => handleDownload("WinDeck_App_v2.4.0.apk")}
+                onClick={() => handleDownload(ANDROID_FILE)}
                 disabled={downloadStarted}
                 className="w-full h-12 rounded-xl bg-[#5E6AD2] hover:bg-[#4f5bc4] text-white font-semibold text-[14px] flex items-center justify-center gap-2 glow-btn transition-all active:scale-[0.98]"
               >
                 {downloadStarted ? (
                   <>
                     <CheckCircle className="w-4 h-4 text-emerald-300" />
-                    <span>Download Started (v2.4.0)...</span>
+                    <span>Download Started (v{APP_VERSION})...</span>
                   </>
                 ) : (
                   <>

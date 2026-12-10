@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, Monitor, Smartphone, CheckCircle, ShieldCheck, Wifi, Sparkles } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
 import DownloadModal from "@/components/DownloadModal";
+import { APP_VERSION } from "@/lib/version";
 
 export default function DualAppShowcase() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -96,7 +97,7 @@ export default function DualAppShowcase() {
                     </span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/[0.06] text-white/70 border border-white/10">
-                    Version: v2.4.0
+                    Version: v{APP_VERSION}
                   </span>
                 </div>
 
@@ -110,7 +111,7 @@ export default function DualAppShowcase() {
                 <div className="mt-auto flex flex-col items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-green-500/30 bg-green-500/10 text-[11px] font-medium text-green-400">
                     <CheckCircle className="w-3 h-3" />
-                    <span>v2.4.0 · Android 8.0+ Ready</span>
+                    <span>v{APP_VERSION} · Android 8.0+ Ready</span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -185,7 +186,7 @@ export default function DualAppShowcase() {
                     </span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/[0.06] text-white/70 border border-white/10">
-                    Version: v2.4.0
+                    Version: v{APP_VERSION}
                   </span>
                 </div>
 
@@ -199,7 +200,7 @@ export default function DualAppShowcase() {
                 <div className="mt-auto flex flex-col items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#5E6AD2]/35 bg-[#5E6AD2]/10 text-[11px] font-medium text-[#8B97E8]">
                     <ShieldCheck className="w-3 h-3 text-[#5E6AD2]" />
-                    <span>v2.4.0 · Windows 10 & 11 (64-bit)</span>
+                    <span>v{APP_VERSION} · Windows 10 & 11 (64-bit)</span>
                   </div>
 
                   <button

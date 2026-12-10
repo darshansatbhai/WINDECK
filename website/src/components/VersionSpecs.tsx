@@ -1,6 +1,7 @@
 "use client";
 
 import { Monitor, Smartphone, Check, Cpu, Zap, Shield, Wifi } from "lucide-react";
+import { APP_VERSION, ANDROID_BUILD } from "@/lib/version";
 
 export default function VersionSpecs() {
   return (
@@ -33,7 +34,7 @@ export default function VersionSpecs() {
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-[#5E6AD2]/20 border border-[#5E6AD2]/40 text-[#8B97E8] font-mono text-[12px] font-bold">
-                  v2.4.0
+                  v{APP_VERSION}
                 </span>
               </div>
 
@@ -62,7 +63,7 @@ export default function VersionSpecs() {
             </div>
 
             <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/30 font-mono">
-              <span>windeck-server@2.4.0</span>
+              <span>windeck-server@{APP_VERSION}</span>
               <span>Port: 3000 (Local)</span>
             </div>
           </div>
@@ -81,7 +82,7 @@ export default function VersionSpecs() {
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-green-500/20 border border-green-500/40 text-green-400 font-mono text-[12px] font-bold">
-                  v2.4.0
+                  v{APP_VERSION}
                 </span>
               </div>
 
@@ -110,7 +111,7 @@ export default function VersionSpecs() {
             </div>
 
             <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/30 font-mono">
-              <span>windeck@2.4.0+1</span>
+              <span>windeck@{APP_VERSION}+{ANDROID_BUILD}</span>
               <span>Local Wi-Fi Client</span>
             </div>
           </div>
