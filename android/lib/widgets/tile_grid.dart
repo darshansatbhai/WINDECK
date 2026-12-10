@@ -42,7 +42,7 @@ class TileGrid extends StatelessWidget {
           itemCount:
               page.tiles.length, // Render all tiles, allowing dynamic expansion
           itemBuilder: (context, index) {
-            return TileWidget(pageId: page.id, tile: page.tiles[index]);
+            return TileWidget(tile: page.tiles[index]);
           },
         );
       },
